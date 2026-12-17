@@ -24,15 +24,37 @@ body > main {
 }
 
 .site-footer {
+  position: relative;
+  isolation: isolate;
   background: #000000;
   overflow: hidden;
   width: 100%;
 }
 
+/* the mountain above the clouds, muted, behind the footer content */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: #000 url("/shared/media/approach/footer.jpg") center bottom / cover no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.site-footer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.92) 100%);
+  pointer-events: none;
+}
+
 .site-footer__container {
   width: calc(100% - 2 * var(--edge, max(clamp(20px, 8.33vw, 120px), calc((100vw - 1360px) / 2))));
   margin: 0 auto;
-  padding: 80px 0 30px;
+  padding: 150px 0 30px;
   border-top: 1px solid #1d1d1d;
 }
 
