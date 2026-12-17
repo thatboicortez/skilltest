@@ -21,7 +21,7 @@
   }
 
   function isActive(item) {
-    const path = window.location.pathname.replace(/^\/v2(?=\/|$)/, "").replace(/\/+$/, "") || "/";
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
     return item.match.some(prefix => path === prefix || path.startsWith(prefix + "/"));
   }
 
