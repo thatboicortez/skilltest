@@ -9,7 +9,7 @@ html body :is(
   .np-first, .np-pair, .np-sec,
   .cm-sec[id], .cm-gallery-sec,
   .mt-gapped,
-  .st-curve-wrap, .st-per, .st-last,
+  .st-curve-wrap, .st-duo,
   .v > section.wrap:not(.hero), .e2, .e3 > section:not(:last-of-type)
 ) {
   box-sizing: border-box;
@@ -31,8 +31,8 @@ html body .cm-gallery-sec .cm-sec { margin-top: 0; }
 
 /* the closing strip of each page is compact, not a screen of its own */
 html body .mt-hero + .mt-sec { padding-top: var(--sp-section); }
-html body :is(.cm-sec:not([id]), .mt-sec:last-of-type, .st-sec, .e3 > section:last-of-type) { margin-top: 0; margin-bottom: 0; padding-top: var(--sp-section); }
-html body :is(.cm-end, .mt-end, .st-end, .ed-end) { height: var(--sp-section); }
+html body :is(.cm-sec:not([id]), .mt-sec:last-of-type, .e3 > section:last-of-type) { margin-top: 0; margin-bottom: 0; padding-top: var(--sp-section); }
+html body :is(.cm-end, .mt-end, .ed-end) { height: var(--sp-section); }
 
 /* titles: one line height and tracking */
 html body :is(.m-hero h1, .np-h1, .cm-h1, .mt-h1, .st-h1, .v .hero h1) { line-height: 1.02; letter-spacing: -0.035em; }
