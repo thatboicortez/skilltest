@@ -37,8 +37,8 @@ body > main {
   position: absolute;
   z-index: -2;
   inset: 0;
-  background: #000 url("/shared/media/approach/footer.jpg") center bottom / cover no-repeat;
-  opacity: 0.5;
+  background: #000 url("/shared/media/peak/peak-footer.jpg") center bottom / cover no-repeat;
+  opacity: 0.8;
   pointer-events: none;
 }
 
@@ -160,4 +160,9 @@ body > main {
     gap: 8px;
     margin-top: 32px;
   }
+}
+
+/* phones: keep the summit in frame */
+@media (max-width: 767px) {
+  .site-footer::before { background-position: 68% bottom; }
 }
