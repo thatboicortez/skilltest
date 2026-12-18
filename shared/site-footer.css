@@ -170,3 +170,11 @@ body > main {
 @media (max-width: 767px) {
   .site-footer::before { background-position: center -24px, center 40%; background-size: 540px auto, 900px auto; }
 }
+
+/* phones: navigation on the left, contacts and social stacked beside it */
+@media (max-width: 767px) {
+  .site-footer__nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 20px; }
+  .site-footer__col { min-width: 0; gap: 16px; }
+  .site-footer__col:first-child { grid-row: span 2; }
+  .site-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
+}

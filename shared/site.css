@@ -96,11 +96,11 @@ main { padding-top: var(--header-height); }
 .section--tight { padding: 64px 0; }
 .section-head { max-width: 720px; margin-bottom: 48px; }
 .section-head h2, .headline { color: #fff; font-size: var(--fs-h2); font-weight: 700; letter-spacing: -1px; line-height: 122%; text-wrap: balance; }
-.section-head p { color: var(--muted); font-size: var(--fs-body); line-height: 150%; margin-top: 16px; }
-.eyebrow { display: block; color: var(--accent); font-size: var(--fs-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 20px; }
+.section-head p { color: var(--muted); font-size: var(--fs-lead); line-height: 150%; margin-top: 16px; }
+.eyebrow { display: block; color: var(--accent); font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 20px; }
 .eyebrow--line { display: flex; align-items: center; gap: 16px; }
 .eyebrow--line::after { content: ""; width: 80px; height: 1px; background: var(--border-2); }
-.index { display: inline-block; color: var(--muted-2); font-size: var(--fs-small); font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; margin-bottom: 16px; }
+.index { display: inline-block; color: var(--muted-2); font-size: var(--fs-caption); font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; margin-bottom: 16px; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -131,14 +131,14 @@ a.card:hover, .card--hover:hover { background: #181818; border-color: var(--bord
 @media (max-width: 767px) {
   :root { --gutter: 32px; }
   .page-hero { padding: 56px 0 48px; }
-  .page-hero .lead, .lead { font-size: var(--fs-body); }
+  .page-hero .lead, .lead { }
   .section { padding: 64px 0; }
   .section--tight { padding: 48px 0; }
   .section-head { margin-bottom: 32px; }
   .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 22px; }
-  .card h3 { font-size: var(--fs-h3); }
-  .prose p { font-size: var(--fs-body); }
+  .card h3 { }
+  .prose p { }
   .actions .btn { flex: 1 1 auto; }
 }
 

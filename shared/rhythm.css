@@ -1,0 +1,58 @@
+/* ---------- one rhythm for every page ----------
+   Linked last in <head>. Every major block gets its own screen, the same air above and below,
+   and the same gaps between eyebrow, title and intro text. Tokens live in site-header.css. */
+
+/* a block that owns a whole screen */
+html body :is(
+  #founder, #philosophy, #approach,
+  main > .section,
+  .np-first, .np-pair, .np-sec,
+  .cm-sec[id], .cm-gallery-sec,
+  .mt-gapped,
+  .st-curve-wrap, .st-per, .st-last,
+  .v > section.wrap:not(.hero), .e2, .e3 > section:not(:last-of-type)
+) {
+  box-sizing: border-box;
+  min-height: calc(100svh - var(--header-height));
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: var(--sp-section);
+  padding-bottom: var(--sp-section);
+  align-content: center;
+  scroll-margin-top: var(--header-height);
+}
+
+/* wrappers that must not add their own air around those blocks */
+html body .np-main { padding-top: 0; padding-bottom: 0; }
+html body .e2, html body .e3 { margin: 0; }
+html body .e3 { padding-top: 0; padding-bottom: 0; }
+html body .e2 > section { margin: 0; padding-top: 0; }
+html body .cm-gallery-sec .cm-sec { margin-top: 0; }
+
+/* the closing strip of each page is compact, not a screen of its own */
+html body .mt-hero + .mt-sec { padding-top: var(--sp-section); }
+html body :is(.cm-sec:not([id]), .mt-sec:last-of-type, .st-sec, .e3 > section:last-of-type) { margin-top: 0; margin-bottom: 0; padding-top: var(--sp-section); }
+html body :is(.cm-end, .mt-end, .st-end, .ed-end) { height: var(--sp-section); }
+
+/* titles: one line height and tracking */
+html body :is(.m-hero h1, .np-h1, .cm-h1, .mt-h1, .st-h1, .v .hero h1) { line-height: 1.02; letter-spacing: -0.035em; }
+html body :is(.h2, .np-title, .np-mh, .np-open-h, .cm-h2, .cm-faq-h, .mt-h2, .mt-props-copy h2, .v .h2, .fq-h, .founder-name, .phil-head h2, .approach-title, .go-body h2) { line-height: 1.08; letter-spacing: -0.03em; }
+
+/* home: the same two typefaces as the other pages */
+html body :is(.intro, #founder, #philosophy, #approach) { font-family: 'Inter', 'Geist', system-ui, sans-serif; }
+html body :is(.st, .founder-name, .phil-head h2, .b-title, .approach-title, .go-body h2) { font-family: 'Montserrat', 'Geist', system-ui, sans-serif; letter-spacing: -0.02em; }
+
+/* account: the sign-in view owns the first screen; same heading face */
+@media (min-width: 901px) {
+  html body:not(.account-authenticated) section.layout { min-height: calc(100svh - var(--header-height) - 144px); align-content: center; }
+}
+html body section.layout h1 { font-family: 'Montserrat', 'Geist', system-ui, sans-serif; letter-spacing: -0.03em; }
+
+/* phones */
+@media (max-width: 767px) {
+  :root { --sp-section: 56px; --fs-h1: 36px; --fs-h2: 30px; }
+  /* stacked quote: without this the 520px flex basis becomes its height */
+  html body .quote blockquote { flex: none; }
+  /* the trade diagram shrinks with the screen, so its labels have to as well */
+  html body .trade .rr { font-size: var(--fs-caption); }
+}

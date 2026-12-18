@@ -88,7 +88,7 @@
       ".consent-notice__button{height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.14);border-radius:0;font:700 13px/1 Geist,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;white-space:nowrap}",
       ".consent-notice__button--decline{background:rgba(255,255,255,.04);color:#fff}",
       ".consent-notice__button--accept{background:#fff;color:#0e0e0e;border-color:#fff}",
-      "@media (max-width:767px){.consent-notice{bottom:12px;grid-template-columns:1fr;padding:16px}.consent-notice__text{font-size:14px}.consent-notice__actions{display:grid;grid-template-columns:1fr 1fr}.consent-notice__button{width:100%}}",
+      "@media (max-width:767px){.consent-notice{bottom:8px;width:calc(100vw - 16px);grid-template-columns:1fr;gap:10px;padding:12px}.consent-notice__text{font-size:12px;line-height:1.4}.consent-notice__actions{display:grid;grid-template-columns:1fr 1fr}.consent-notice__button{width:100%;height:36px}}",
     ].join("");
     document.head.appendChild(style);
   }
