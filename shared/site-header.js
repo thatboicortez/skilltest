@@ -5,6 +5,7 @@
   const languageKey = "theSkillLanguage";
 
   const nav = [
+    { href: "/philosophy", match: ["/philosophy"], ru: "Философия", ua: "Філософія" },
     { href: "/methodology", match: ["/methodology", "/system"], ru: "Торговый подход", ua: "Торговий підхід" },
     { href: "/products", match: ["/products", "/education", "/mentorship", "/community"], ru: "Продукты", ua: "Продукти" },
     { href: "/stats", match: ["/stats"], ru: "Статистика", ua: "Статистика" }

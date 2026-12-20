@@ -38,14 +38,14 @@ html body :is(.m-hero h1, .np-h1, .cm-h1, .mt-h1, .st-h1, .v .hero h1) { line-he
 html body :is(.h2, .np-title, .np-mh, .np-open-h, .cm-h2, .cm-faq-h, .mt-h2, .mt-props-copy h2, .v .h2, .fq-h) { line-height: 1.08; letter-spacing: -0.03em; }
 
 /* home: the same two typefaces as the other pages */
-html body :is(.intro, #founder, #philosophy, #approach) { font-family: 'Inter', 'Geist', system-ui, sans-serif; }
-html body .founder-name { font-family: 'Montserrat', 'Geist', system-ui, sans-serif; }
+html body :is(.intro, #founder, #philosophy, #approach) { font-family: 'Inter', 'Inter', system-ui, sans-serif; }
+html body .founder-name { font-family: 'Montserrat', 'Inter', system-ui, sans-serif; }
 
 /* account: the sign-in view owns the first screen; same heading face */
 @media (min-width: 901px) {
   html body:not(.account-authenticated) section.layout { min-height: calc(100svh - var(--header-height) - 144px); align-content: center; }
 }
-html body section.layout h1 { font-family: 'Montserrat', 'Geist', system-ui, sans-serif; letter-spacing: -0.03em; }
+html body section.layout h1 { font-family: 'Montserrat', 'Inter', system-ui, sans-serif; letter-spacing: -0.03em; }
 
 /* phones */
 @media (max-width: 767px) {
