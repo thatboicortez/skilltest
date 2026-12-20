@@ -102,7 +102,7 @@ body.products-page .np-m-br::after { content: "\A"; white-space: pre; }
 body.products-page .np-open { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
 body.products-page .np-oc { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; padding: 14px; }
 body.products-page .np-oc img { box-sizing: border-box; width: 88px; }
-body.products-page .np-oc--tg img { aspect-ratio: 0.75; object-position: center 82%; }
+body.products-page .np-oc--tg img { aspect-ratio: 600 / 766; object-position: center; }
 body.products-page .np-oc--yt img { aspect-ratio: 16 / 9; object-position: center top; }
 body.products-page .np-oc-body { display: flex; flex-direction: column; min-width: 0; }
 body.products-page .np-oc-eb { font-size: 10px; letter-spacing: 0.16em; }
