@@ -40,8 +40,8 @@ body.approach-page #learn .head-row .h2 {   /* !important: two of them carry an 
 /* ---------- first screen ---------- */
 body.approach-page #approach-hero { display: block; height: clamp(460px, 128vw, 520px); min-height: 0; padding: 0; overflow: hidden; }
 body.approach-page #approach-hero .m-hero-photo {
-  position: absolute; z-index: -2; top: 28%; right: auto; left: -52%; width: 172%; max-width: none; height: auto; object-fit: fill; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%); mask-image: linear-gradient(180deg, transparent 0%, #000 16%);
+  position: absolute; z-index: -2; top: auto; bottom: 0; right: auto; left: 0; width: 100%; max-width: none; height: 66%; object-fit: cover; object-position: 78% 50%; mix-blend-mode: normal; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%); mask-image: linear-gradient(180deg, transparent 0%, #000 30%);
 }
 body.approach-page #approach-hero::before {
   top: 0; width: 100%; height: 100%;
