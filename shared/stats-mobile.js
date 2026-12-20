@@ -389,7 +389,6 @@
         `<span class="rr ${k}">${signed(v, digits)}%</span></button>` +
         `<div class="dt" id="stT${t.no}"${open ? "" : " hidden"}>#${t.no} · ${S.dmy(t.day)} · ${t.at.slice(11)}</div></li>`;
     }).join("");
-    $("stMore").hidden = shown >= list.length;
   }
   $("stTl").addEventListener("click", e => {
     const row = e.target.closest("button.tr");
@@ -398,13 +397,6 @@
     row.setAttribute("aria-expanded", String(open));
     row.nextElementSibling.hidden = !open;
     openRows[open ? "add" : "delete"](+row.dataset.no);
-  });
-  $("stMore").addEventListener("click", () => {
-    const from = shown;
-    shown += 7;
-    drawTrades();
-    const next = $("stTl").querySelectorAll("button.tr")[from];
-    if (next) next.focus({ preventScroll: true });
   });
 
   /* ================= about the data ================= */

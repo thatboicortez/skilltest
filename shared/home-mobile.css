@@ -63,12 +63,13 @@ body.home .sign::before { width: 28px; }
 /* ---------- 02 to the trading approach ---------- */
 body.home .go { min-height: 0; background: #0a0a0a; box-shadow: none; }
 body.home .go-photo {
-  position: absolute; top: auto; right: -16%; bottom: -4%; width: 128%; max-width: none; height: auto;
-  object-fit: fill; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none;
+  position: absolute; top: auto; right: 0; bottom: 0; width: 100%; max-width: none; height: 74%;
+  object-fit: cover; object-position: 50% 30%; mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%); mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
 }
-body.home .go::after { background: linear-gradient(180deg, #0a0a0a 0%, #0a0a0a 34%, rgba(10,10,10,0.55) 50%, rgba(10,10,10,0) 64%), linear-gradient(0deg, rgba(10,10,10,0.5) 0%, rgba(10,10,10,0) 20%); }
-body.home .go-body { align-items: flex-start; justify-content: flex-start; min-height: 0; max-width: none; padding: 24px 20px 168px; }
-body.home .go-body h2 { margin-top: 18px; font-size: clamp(21px, 6.6vw, 27px); line-height: 1.1; letter-spacing: -0.03em; }
+body.home .go::after { background: linear-gradient(180deg, #0a0a0a 0%, rgba(10,10,10,0.92) 36%, rgba(10,10,10,0) 62%), linear-gradient(0deg, rgba(10,10,10,0.6) 0%, rgba(10,10,10,0) 22%); }
+body.home .go-body { align-items: flex-start; justify-content: flex-start; min-height: 0; max-width: none; padding: 28px 20px 124px; }
+body.home .go-body h2 { max-width: 15em; margin-top: 18px; font-size: clamp(21px, 6.6vw, 27px); line-height: 1.1; letter-spacing: -0.03em; }
 body.home .go-actions { display: inline-flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; margin-top: 22px; }
 body.home main a.go-btn { justify-content: center; gap: 10px; width: auto; height: 46px; padding: 0 20px; font-size: 14px; }
 body.home .go-btn svg { width: 16px; height: 16px; }
