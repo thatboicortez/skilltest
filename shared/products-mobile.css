@@ -1,0 +1,133 @@
+/* THE SKILL, /products on phones (Products Mobile V1, 390px artboard). The header and menu are
+   in shared/phone-header.css; the certificate viewer is driven by shared/products-mobile.js.
+   Outside the media query: only what must not show on larger screens, and the viewer
+   (a phone turned sideways is wider than 767px while the viewer is still open). */
+
+.np-m { display: none; }
+.products-page picture { display: contents; }
+.products-page picture > source { display: none; }
+
+@media (max-width: 767px) {
+
+html { scroll-padding-top: var(--header-height); }
+html, body.products-page { background: #030303; }
+body.products-page { line-height: normal; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body.products-page a, body.products-page button { -webkit-tap-highlight-color: transparent; }
+body.products-page main { background: #030303; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+body.products-page main p { text-wrap: pretty; }
+body.products-page.phone-shell > main { padding-top: var(--header-height); }
+body.products-page .np-m { display: inline; }
+body.products-page .np-d { display: none; }
+body.products-page > [data-site-footer] { display: none; }   /* the page ends on the manager line */
+body.products-page .reveal { transform: none; }   /* fade only: a sliding block lands an anchor 16px too high */
+
+body.products-page .np-main { padding: 0 var(--edge); }
+body.products-page .np-first { display: block; min-height: 0; padding: 32px 0 0; }
+body.products-page .np-lbl { gap: 14px; font-size: 10.5px; letter-spacing: 0.28em; }
+body.products-page .np-lbl i { flex: 0 1 48px; width: auto; min-width: 14px; }
+body.products-page .np-h1 { margin: 18px 0 0; font-size: clamp(29px, 8.4vw, 33px); font-weight: 700; line-height: 1.04; letter-spacing: -0.035em; }
+body.products-page .np-h1 .np-m { display: inline; }
+body.products-page .np-hero { display: none; }   /* the lead and the price menu are not part of the phone page */
+
+/* ---------- the two main cards ---------- */
+body.products-page .np-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; margin-top: 22px; }
+body.products-page .np-card { min-height: 0; padding: 20px 18px 18px; border-color: rgba(255,255,255,0.1); scroll-margin-top: 14px; }
+body.products-page .np-card-top { flex-wrap: nowrap; white-space: nowrap; }
+body.products-page .np-card-top .np-eyebrow { font-size: 10.5px; letter-spacing: 0.18em; }
+body.products-page .np-card-top .np-tag { font-size: 10px; letter-spacing: 0.16em; }
+@media (max-width: 359px) {
+  body.products-page .np-card-top .np-eyebrow { letter-spacing: 0.12em; }
+  body.products-page .np-card-top .np-tag { letter-spacing: 0.1em; }
+}
+body.products-page .np-title { margin-top: 16px; font-size: clamp(25px, 7vw, 28px); line-height: 1; letter-spacing: -0.04em; }
+body.products-page .np-card .np-text { max-width: none; margin-top: 12px; font-size: 14.5px; line-height: 1.55; }
+body.products-page .np-art-wrap { margin-top: 18px; }
+body.products-page .np-nums { margin-top: 16px; }
+body.products-page .np-num { padding: 16px 0 14px; }
+body.products-page .np-num + .np-num { padding-left: 16px; }
+body.products-page .np-numv { font-size: clamp(28px, 8vw, 32px); }
+body.products-page .np-numl { margin-top: 8px; font-size: 12.5px; }
+body.products-page .np-buy { flex-wrap: nowrap; align-items: center; gap: 12px; padding-top: 18px; }
+body.products-page .np-price { font-size: 28px; }
+body.products-page .np-per { margin-top: 6px; font-size: 12.5px; }
+body.products-page .np-btn { flex: none; justify-content: center; height: 46px; padding: 0 20px; font-size: 14px; }
+body.products-page .np-shot { margin: 16px -18px 0; }
+body.products-page .np-shot::after { background: linear-gradient(180deg, rgba(11,11,11,0.55) 0%, rgba(11,11,11,0) 22%, rgba(11,11,11,0) 70%, rgba(11,11,11,0.95) 100%), linear-gradient(90deg, rgba(11,11,11,0.45) 0%, rgba(11,11,11,0) 12%, rgba(11,11,11,0) 88%, rgba(11,11,11,0.45) 100%); }
+body.products-page .np-list { margin-top: 4px; }
+body.products-page .np-list li { grid-template-columns: 30px minmax(0, 1fr); padding: 12px 0; }
+body.products-page .np-list li span:first-child { font-size: 10.5px; }
+body.products-page .np-list li span:last-child { font-size: 15px; }
+
+body.products-page .np-plus { display: block; min-height: 0; margin-top: 20px; padding: 2px 0 2px 14px; border-left: 1px solid rgba(211,191,168,0.55); }
+body.products-page .np-plus > span { font-size: 10.5px; letter-spacing: 0.16em; }
+body.products-page .np-plus p { margin-top: 8px; font-size: 14.5px; line-height: 1.55; }
+
+/* ---------- sections ---------- */
+body.products-page .np-sec, body.products-page #mentorship { min-height: 0; margin-top: 0; padding-top: 56px; scroll-margin-top: 0; }
+body.products-page .np-secline .np-eyebrow, body.products-page .np-perf .np-eyebrow { font-size: 10.5px; letter-spacing: 0.2em; white-space: nowrap; }
+
+/* ---------- 03 mentorship ---------- */
+body.products-page .np-ment-head { margin-bottom: 18px; }
+body.products-page .np-ment { grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 0 16px; padding: 18px 0; }
+body.products-page .np-photo { box-sizing: border-box; width: 80px; height: 100px; aspect-ratio: auto; object-position: center 30%; border: 1px solid rgba(255,255,255,0.1); }
+body.products-page .np-ment > div:not(.np-ment-buy) { display: contents; }
+body.products-page .np-mh { grid-column: 2; font-size: clamp(20px, 5.6vw, 22px); line-height: 1.1; letter-spacing: -0.03em; }
+body.products-page .np-sub { display: none; }
+body.products-page .np-ment .np-text { grid-column: 1 / -1; max-width: none; margin-top: 16px; font-size: 14.5px; line-height: 1.55; }
+body.products-page .np-ment-buy { grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 18px; }
+body.products-page .np-ment-price { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+body.products-page .np-ment-act { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; }
+body.products-page .np-ment-act .np-request { display: inline-flex; box-sizing: border-box; height: 44px; padding: 0 16px; border: 1px solid rgba(255,255,255,0.22); color: #fff; font-weight: 500; }
+body.products-page .np-ment-act .np-btn--ghost { box-sizing: border-box; height: auto; min-height: 44px; padding: 0; gap: 8px; border: 0; color: #a8a8a8; font-size: 13.5px; font-weight: 400; }
+
+/* ---------- 04 student performance ---------- */
+body.products-page .np-perf { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+body.products-page .np-perf > div:first-child { display: contents; }
+body.products-page .np-perf .np-eyebrow { display: flex; align-items: center; gap: 14px; }
+body.products-page .np-perf .np-eyebrow::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+body.products-page .np-big { margin-top: 20px; font-size: clamp(40px, 11.6vw, 46px); line-height: 0.92; }
+body.products-page .np-pay { margin-top: 16px; font-size: 20px; }
+body.products-page .np-perf .np-text { margin-top: 8px; font-size: 15px; line-height: 1.55; }
+body.products-page .np-docs { order: 1; width: 100%; margin-top: 24px; aspect-ratio: 350 / 292; }
+body.products-page .np-disc { order: 2; max-width: none; margin-top: 20px; color: #8a8a8a; font-size: 13px; line-height: 1.6; }
+body.products-page .np-cert { box-sizing: border-box; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+body.products-page .np-cert--1 { left: 0; top: 0; width: 46%; }
+body.products-page .np-cert--2 { left: 6%; top: 43.3%; width: 46%; }
+body.products-page .np-cert--3 { left: 36%; top: 19.5%; width: 64%; aspect-ratio: 1100 / 776; box-shadow: 0 30px 70px rgba(0,0,0,0.75); }
+body.products-page .np-zoom { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: zoom-in; }
+body.products-page .np-zoom:focus-visible { outline: 1px solid var(--accent); outline-offset: -3px; }
+
+/* ---------- the open part ---------- */
+body.products-page .np-open-h { margin-top: 20px; font-size: clamp(21px, 5.9vw, 23px); line-height: 1.12; }
+body.products-page .np-m-br::after { content: "\A"; white-space: pre; }
+body.products-page .np-open { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
+body.products-page .np-oc { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; padding: 14px; }
+body.products-page .np-oc img { box-sizing: border-box; width: 88px; }
+body.products-page .np-oc--tg img { aspect-ratio: 0.75; object-position: center 82%; }
+body.products-page .np-oc--yt img { aspect-ratio: 16 / 9; object-position: center top; }
+body.products-page .np-oc-body { display: flex; flex-direction: column; min-width: 0; }
+body.products-page .np-oc-eb { font-size: 10px; letter-spacing: 0.16em; }
+body.products-page .np-oct { margin-top: 8px; font-size: 16px; line-height: 1.2; }
+body.products-page .np-ocd { margin-top: 6px; font-size: 13.5px; line-height: 1.5; }
+body.products-page .np-go { align-self: flex-start; margin-top: 10px; font-size: 13.5px; }
+
+/* ---------- which one to choose ---------- */
+body.products-page .np-end { display: block; margin-top: 48px; padding: 0 0 calc(36px + env(safe-area-inset-bottom)); border: 0; }
+body.products-page .np-end > span { display: block; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 14.5px; line-height: 1.55; }
+body.products-page .np-mgr { min-height: 44px; margin-top: 6px; font-size: 15px; }
+
+}
+
+/* ---------- the certificate viewer (opened from the phone layout only) ---------- */
+.np-cz { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: rgba(3,3,3,0.97); overflow: hidden; touch-action: pinch-zoom; }
+.np-cz::backdrop { background: transparent; }
+.np-cz[open] { display: flex; flex-direction: column; animation: np-cz-in 0.25s ease; }
+@keyframes np-cz-in { from { opacity: 0; } }
+html.np-zlock { overflow: hidden; }
+.np-cz-bar { flex: none; box-sizing: border-box; display: flex; justify-content: flex-end; align-items: center; height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(calc(clamp(20px, 5.4vw, 22px) - 12px), env(safe-area-inset-right)) 0 0; }
+.np-cz-x { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.np-cz-x:focus-visible { outline: 1px solid #D3BFA8; outline-offset: -4px; }
+.np-cz-stage { flex: 1; min-height: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 max(clamp(20px, 5.4vw, 22px), env(safe-area-inset-right)) calc(58px + env(safe-area-inset-bottom)) max(clamp(20px, 5.4vw, 22px), env(safe-area-inset-left)); }
+.np-cz-stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border: 1px solid rgba(255,255,255,0.14); }
+@media (max-height: 500px) { .np-cz-stage { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .np-cz[open] { animation: none; } }
