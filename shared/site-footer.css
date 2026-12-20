@@ -108,44 +108,18 @@ body > main {
   line-height: 142%;
 }
 
+/* phones: one footer on every page */
 @media (max-width: 767px) {
-  .site-footer__container {
-    padding: 40px 0 24px;
-  }
-
-  .site-footer__inner {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .site-footer__title {
-    margin-bottom: 16px;
-  }
-
-  .site-footer__title img {
-    height: 40px;
-  }
-
-  .site-footer__text {
-    font-size: var(--fs-body);
-  }
-
-  .site-footer__nav {
-    flex-wrap: wrap;
-    gap: 32px;
-  }
-
-  .site-footer__bottom {
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 32px;
-  }
-}
-
-/* phones: navigation on the left, contacts and social stacked beside it */
-@media (max-width: 767px) {
-  .site-footer__nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 20px; }
-  .site-footer__col { min-width: 0; gap: 16px; }
-  .site-footer__col:first-child { grid-row: span 2; }
-  .site-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
+  .site-footer__container { width: 100%; margin-top: 56px; padding: 40px var(--edge, clamp(20px, 5.4vw, 22px)) calc(32px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,0.12); }
+  .site-footer__inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .site-footer__title { display: flex; align-items: center; min-height: 44px; margin: 0; }
+  .site-footer__title img { height: 30px; }
+  .site-footer__text { max-width: 310px; margin: 12px 0 0; font-size: 14.5px; line-height: 1.6; color: #9a9a9a; }
+  .site-footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; margin-top: 32px; }
+  .site-footer__col { gap: 0; min-width: 0; }
+  .site-footer__col:last-child { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .site-footer__col:last-child .site-footer__col-title { grid-column: 1 / -1; }
+  .site-footer__col-title { margin-bottom: 4px; font-size: 12px; letter-spacing: 0.08em; line-height: normal; color: #7d7d7d; }
+  .site-footer__link { display: flex; align-items: center; min-height: 44px; font-size: 15px; letter-spacing: 0; line-height: normal; }
+  .site-footer__bottom { display: none; }
 }

@@ -54,7 +54,7 @@
             <div class="site-footer__nav">
               <div class="site-footer__col">
                 <span class="site-footer__col-title">${t.navigation}</span>
-                <a class="site-footer__link" href="/#philosophy">${t.philosophy}</a>
+                <a class="site-footer__link" href="/philosophy">${t.philosophy}</a>
                 <a class="site-footer__link" href="/methodology">${t.methodology}</a>
                 <a class="site-footer__link" href="/products">${t.products}</a>
                 <a class="site-footer__link" href="/stats">${t.stats}</a>

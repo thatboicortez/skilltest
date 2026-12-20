@@ -11,10 +11,7 @@
   button.insertAdjacentHTML("beforebegin",
     '<a class="mh-only mh-ic" href="/account" aria-label="Личный кабинет" data-i18n-attr="aria-label:cab.aria">' +
     '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="square"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg></a>');
-  menu.querySelector(".mobile-menu-content").insertAdjacentHTML("afterbegin",
-    '<div class="mh-only mm-tech"><i aria-hidden="true"></i><b>VLAD HADIUKOV</b><span>/</span><span>SWING TRADER</span><span>/</span><span>THE SKILL FOUNDER</span></div>');
   menu.querySelector(".mobile-bottom").insertAdjacentHTML("beforeend",
-    '<span class="mh-only mm-since" data-i18n="top.since">SWING TRADING · С 2021</span>' +
     '<a class="mh-only mm-cab" href="/account" data-nav="/account">Личный кабинет</a>');
   menu.querySelector(".mm-cab").textContent = menu.querySelector('.mobile-links [data-nav="/account"]').textContent;
 

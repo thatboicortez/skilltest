@@ -40,12 +40,6 @@ body.phone-shell .mobile-menu-inner {
 body.phone-shell .mobile-menu.open .mobile-menu-inner { transform: none; }
 body.phone-shell .mobile-menu-top { display: none; }
 body.phone-shell .mobile-menu-content { flex: 1 0 auto; padding: 18px var(--edge) calc(24px + env(safe-area-inset-bottom)); }
-body.phone-shell .mm-tech {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
-  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.14em; color: #6a6a6a;
-}
-body.phone-shell .mm-tech b { font-weight: 400; color: #d8d8d8; }
-body.phone-shell .mm-tech i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 body.phone-shell .mobile-links { gap: 0; counter-reset: mm; }
 body.phone-shell .mobile-links a {
   display: flex; align-items: baseline; gap: 16px; min-height: 60px; padding: 17px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -60,7 +54,6 @@ body.phone-shell .mobile-bottom { display: grid; grid-template-columns: auto 1fr
 body.phone-shell .mobile-language { display: flex; margin: 0; height: auto; padding: 3px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
 body.phone-shell .mobile-language button { width: auto; min-width: 54px; height: 44px; padding: 0 14px; font: 600 13px 'Inter', system-ui, sans-serif; color: #9a9a9a; }
 body.phone-shell .mobile-language button.active { background: #fff; color: #030303; box-shadow: none; }
-body.phone-shell .mm-since { display: block; justify-self: end; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.14em; color: #6a6a6a; }
 body.phone-shell .mm-cab { display: flex; grid-column: 1 / -1; align-items: center; justify-content: center; height: 48px; background: #fff; color: #030303; font-weight: 600; font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {

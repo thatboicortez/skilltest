@@ -18,7 +18,6 @@ body.products-page main p { text-wrap: pretty; }
 body.products-page.phone-shell > main { padding-top: var(--header-height); }
 body.products-page .np-m { display: inline; }
 body.products-page .np-d { display: none; }
-body.products-page > [data-site-footer] { display: none; }   /* the page ends on the manager line */
 body.products-page .reveal { transform: none; }   /* fade only: a sliding block lands an anchor 16px too high */
 
 body.products-page .np-main { padding: 0 var(--edge); }
