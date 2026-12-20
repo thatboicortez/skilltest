@@ -31,34 +31,10 @@ body > main {
   width: 100%;
 }
 
-/* the summit above the clouds: the peak gets its own room above the footer content */
-.site-footer::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  background-color: #000;
-  background-image: url("/shared/media/peak/peak-summit.jpg?v=2"), url("/shared/media/peak/peak-clouds.jpg");
-  background-repeat: no-repeat, no-repeat;
-  background-position: center -88px, center 76%;
-  background-size: 1000px auto, max(100%, 1400px) auto;
-  background-blend-mode: lighten;
-  pointer-events: none;
-}
-
-.site-footer::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.6) 78%, #000 100%);
-  pointer-events: none;
-}
-
 .site-footer__container {
   width: calc(100% - 2 * var(--edge, max(clamp(20px, 8.33vw, 120px), calc((100vw - 1360px) / 2))));
   margin: 0 auto;
-  padding: 270px 0 30px;
+  padding: 64px 0 30px;
   border-top: 1px solid #1d1d1d;
 }
 
@@ -134,7 +110,7 @@ body > main {
 
 @media (max-width: 767px) {
   .site-footer__container {
-    padding: 230px 0 24px;
+    padding: 40px 0 24px;
   }
 
   .site-footer__inner {
@@ -164,11 +140,6 @@ body > main {
     gap: 8px;
     margin-top: 32px;
   }
-}
-
-/* phones: a smaller summit, same idea */
-@media (max-width: 767px) {
-  .site-footer::before { background-position: center -24px, center 40%; background-size: 540px auto, 900px auto; }
 }
 
 /* phones: navigation on the left, contacts and social stacked beside it */

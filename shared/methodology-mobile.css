@@ -225,10 +225,8 @@ body.approach-page #join .td:active, body.approach-page #join .td:hover { border
 body.approach-page #join .td:active .go svg { transform: translateX(4px); }
 
 /* ---------- the end of the page ---------- */
-body.approach-page .ap-end { height: clamp(330px, 92vw, 380px); margin: 0; overflow: hidden; }
-body.approach-page .ap-end img { object-position: 62% 100%; }
-body.approach-page .ap-end::after { background: linear-gradient(180deg, #030303 0%, #030303 12%, rgba(3,3,3,0) 46%, rgba(3,3,3,0) 58%, rgba(3,3,3,0.9) 100%); }
-body.approach-page .ap-end__line { left: var(--edge); right: var(--edge); bottom: calc(26px + env(safe-area-inset-bottom)); justify-content: space-between; gap: 8px 12px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.18); }
+body.approach-page .ap-end { padding: 0 var(--edge) calc(26px + env(safe-area-inset-bottom)); }
+body.approach-page .ap-end__line { justify-content: space-between; gap: 8px 12px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.18); }
 body.approach-page .ap-end__brand { font-size: 18px; }
 body.approach-page .ap-end__brand sup { margin-left: 2px; font-size: 9px; vertical-align: top; }
 body.approach-page .ap-end__tag { font-size: 10px; letter-spacing: 0.16em; }
