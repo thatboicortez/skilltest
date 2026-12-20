@@ -1,69 +1,10 @@
-/* THE SKILL, home page on phones (Mobile V3, 390px artboard). Linked by index.html only,
+/* THE SKILL, home page on phones (Mobile V3, 390px artboard). The header and menu are in shared/phone-header.css. Linked by index.html only,
    with media="(max-width: 767px)": nothing here reaches tablets, desktops or other pages. */
 
-:root {
-  --header-height: calc(58px + env(safe-area-inset-top));
-  --edge: clamp(20px, 5.4vw, 22px);
-}
 html, body.home { background: #030303; }
 body.home { font-family: 'Inter', system-ui, -apple-system, sans-serif; line-height: normal; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body.home a { -webkit-tap-highlight-color: transparent; }
 body.home main p { text-wrap: pretty; }
-
-/* ---------- header ---------- */
-body.home > .header {
-  position: fixed; top: 0; padding-top: env(safe-area-inset-top);
-  background: rgba(3,3,3,0.94); border-bottom: 1px solid rgba(255,255,255,0.08);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-}
-body.home .header-container { gap: 0; padding: 0 calc(var(--edge) - 12px) 0 var(--edge); }
-body.home .brand { min-height: 44px; }
-body.home .brand-logo { height: 26px; }
-body.home .mh-ic { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; margin-right: 2px; color: #fff; }
-body.home .menu-button { width: 44px; height: 44px; background: transparent; }
-body.home .menu-button span { left: 13px; width: 18px; height: 1.5px; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
-body.home .menu-button span:nth-child(1) { top: 18px; transform: none; }
-body.home .menu-button span:nth-child(2) { display: none; }
-body.home .menu-button span:nth-child(3) { top: 25px; transform: none; }
-body.home .menu-button.active span:nth-child(1) { transform: translateY(3.5px) rotate(45deg); }
-body.home .menu-button.active span:nth-child(3) { transform: translateY(-3.5px) rotate(-45deg); }
-
-/* ---------- menu: the screen under the header ---------- */
-html.mh-lock, html.mh-lock body { overflow: hidden; }
-body.home .mobile-menu {
-  top: var(--header-height); background: #030303; transform: none;
-  opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s;
-}
-body.home .mobile-menu.open { opacity: 1; visibility: visible; }
-body.home .mobile-menu-inner {
-  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  transform: translateY(-10px); transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-body.home .mobile-menu.open .mobile-menu-inner { transform: none; }
-body.home .mobile-menu-top { display: none; }
-body.home .mobile-menu-content { flex: 1 0 auto; padding: 18px var(--edge) calc(24px + env(safe-area-inset-bottom)); }
-body.home .mm-tech {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
-  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.14em; color: #6a6a6a;
-}
-body.home .mm-tech b { font-weight: 400; color: #d8d8d8; }
-body.home .mm-tech i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-body.home .mobile-links { gap: 0; counter-reset: mm; }
-body.home .mobile-links a {
-  display: flex; align-items: baseline; gap: 16px; min-height: 60px; padding: 17px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
-  font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; color: #fff;
-}
-body.home .mobile-links a::before {
-  counter-increment: mm; content: "0" counter(mm); flex: none; width: 22px;
-  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10.5px; font-weight: 400; letter-spacing: 0.1em; color: var(--accent);
-}
-body.home .mobile-links a[data-nav="/account"] { display: none; }   /* the account has its own button below */
-body.home .mobile-bottom { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; margin-top: auto; padding-top: 28px; }
-body.home .mobile-language { display: flex; margin: 0; height: auto; padding: 3px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
-body.home .mobile-language button { width: auto; min-width: 54px; height: 44px; padding: 0 14px; font: 600 13px 'Inter', system-ui, sans-serif; color: #9a9a9a; }
-body.home .mobile-language button.active { background: #fff; color: #030303; box-shadow: none; }
-body.home .mm-since { display: block; justify-self: end; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.14em; color: #6a6a6a; }
-body.home .mm-cab { display: flex; grid-column: 1 / -1; align-items: center; justify-content: center; height: 48px; background: #fff; color: #030303; font-weight: 600; font-size: 14px; }
 
 /* ---------- first screen ---------- */
 body.home .intro { min-height: 0; padding: clamp(36px, 10vw, 48px) 0 0; }
@@ -150,6 +91,3 @@ body.home .site-footer__col-title { margin-bottom: 4px; font-size: 12px; letter-
 body.home .site-footer__link { display: flex; align-items: center; min-height: 40px; font-size: 15px; letter-spacing: 0; line-height: normal; }
 body.home .site-footer__bottom { display: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  body.home .mobile-menu, body.home .mobile-menu-inner, body.home .menu-button span { transition: none; }
-}

@@ -1,6 +1,6 @@
-// Home page on phones: what the shared header does not have (cabinet icon, the menu's extra lines)
+// Phone header of the pages with <body class="phone-shell">: what the shared header does not have (cabinet icon, the menu's extra lines)
 // and the menu behaviour (page locked behind it, focus and scroll position kept). Runs right after
-// site-header.js; everything added here carries .mh-only, hidden outside the phone stylesheet.
+// site-header.js; everything added here carries .mh-only, hidden outside shared/phone-header.css.
 (function () {
   const button = document.getElementById("menuButton");
   const menu = document.getElementById("mobileMenu");
