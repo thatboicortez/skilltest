@@ -69,7 +69,8 @@ html body main :is(p.say, blockquote, p.quote, .st-lead) span { font-size: inher
 }
 
 /* ---------- medium text ---------- */
-html body main :is(.m-hero .lead, .m-hero .lead span, .ph-lead, .cm-lead, .np-lead, .ai-lead, .mt-lead, .ed-lead, .hero-l p.sub, .cm-head > p, .mt-head > p, .st-remark, .st-remark em, .np-pay, .mt-pay, .founder-copy p:not(.founder-love), .founder-copy .mk, .is-key) { font-family: var(--t-text) !important; font-size: var(--t-lead) !important; line-height: 1.6 !important; }
+html body main :is(.m-hero .lead, .m-hero .lead span, .ph-lead, .cm-lead, .np-lead, .ai-lead, .mt-lead, .ed-lead, .hero-l p.sub, .cm-head > p, .mt-head > p, .st-remark, .st-remark em, .np-pay, .mt-pay, .founder-copy p:not(.founder-love), .founder-copy .mk, .is-key) { font-family: var(--t-text) !important; font-size: var(--t-lead) !important; line-height: 1.6 !important; letter-spacing: 0 !important; font-weight: 400 !important; }
+html body main :is(.m-hero .lead, .m-hero .lead span, .ph-lead, .cm-lead, .np-lead, .ai-lead, .mt-lead) { color: var(--muted) !important; }
 
 /* ---------- regular text ---------- */
 html body main :is(.np-text, .cm-t, .b-motto, .prose p:not(.is-key), .intro2 p:not(.say), .head-row p, [style*="font-size: 17px"], [style*="font-size: 18px"], [style*="font-size:17px"], [style*="font-size:18px"]):not(h1, h2, h3, h4) { font-family: var(--t-text) !important; font-size: var(--t-body) !important; line-height: 1.65 !important; }
