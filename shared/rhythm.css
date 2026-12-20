@@ -4,7 +4,6 @@
 
 /* a block that owns a whole screen */
 html body :is(
-  #founder, #philosophy, #approach,
   main > .section,
   .np-first, .np-pair, .np-sec,
   .cm-sec[id], .cm-gallery-sec,
@@ -36,11 +35,11 @@ html body :is(.cm-end, .mt-end, .ed-end) { height: var(--sp-section); }
 
 /* titles: one line height and tracking */
 html body :is(.m-hero h1, .np-h1, .cm-h1, .mt-h1, .st-h1, .v .hero h1) { line-height: 1.02; letter-spacing: -0.035em; }
-html body :is(.h2, .np-title, .np-mh, .np-open-h, .cm-h2, .cm-faq-h, .mt-h2, .mt-props-copy h2, .v .h2, .fq-h, .founder-name, .phil-head h2, .approach-title, .go-body h2) { line-height: 1.08; letter-spacing: -0.03em; }
+html body :is(.h2, .np-title, .np-mh, .np-open-h, .cm-h2, .cm-faq-h, .mt-h2, .mt-props-copy h2, .v .h2, .fq-h) { line-height: 1.08; letter-spacing: -0.03em; }
 
 /* home: the same two typefaces as the other pages */
 html body :is(.intro, #founder, #philosophy, #approach) { font-family: 'Inter', 'Geist', system-ui, sans-serif; }
-html body :is(.st, .founder-name, .phil-head h2, .b-title, .approach-title, .go-body h2) { font-family: 'Montserrat', 'Geist', system-ui, sans-serif; letter-spacing: -0.02em; }
+html body .founder-name { font-family: 'Montserrat', 'Geist', system-ui, sans-serif; }
 
 /* account: the sign-in view owns the first screen; same heading face */
 @media (min-width: 901px) {
