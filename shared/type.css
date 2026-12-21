@@ -85,3 +85,10 @@ html body main :is(.st-main-value, .np-big) { font-family: var(--t-head) !import
 
 /* small labels in capitals */
 html body main :is(.eyebrow, .hm-eyebrow, .mf-eyebrow, .lbl) { font-family: var(--t-mono) !important; font-size: var(--t-label) !important; }
+
+/* education: the large statement is set as a quote, not as a section title */
+html body main :is(.v section.wrap > p.ed-say) { font-size: var(--t-quote) !important; line-height: 1.25 !important; }
+html body main :is(.v section.wrap > p.ed-say) span { font-size: inherit !important; }
+
+/* education, phone: no legend under the countdown strip */
+@media (max-width: 767px) { html body main .cdleg { display: none !important; } }

@@ -169,3 +169,4 @@ html.cm-zlock { overflow: hidden; }
 .cm-lb-stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border: 1px solid rgba(255,255,255,0.14); }
 @media (max-height: 500px) { .cm-lb-stage { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .cm-lb[open] { animation: none; } }
+@media (max-width: 767px) { body.community-page .cm-kind--dk { display: none; } }
