@@ -1,0 +1,49 @@
+/* THE SKILL, group training on phones. There is no phone mockup of its own: it is the desktop design
+   of 20 Dec set the way the other phone pages are. Linked by education/index.html only, below 768px. */
+body.edu-page .v section.wrap, body.edu-page .e2, body.edu-page .e3 { padding-left: var(--edge) !important; padding-right: var(--edge) !important; }
+
+/* ---------- first screen: title, its label under it, the mountain, the two buttons ---------- */
+body.edu-page .v .hero { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; min-height: 0; padding-top: 28px !important; padding-bottom: 0 !important; }
+body.edu-page .v .hero-l { display: contents; }
+body.edu-page .v .hero h1 { order: 1; margin: 0 !important; }
+body.edu-page .v .ed-badge { order: 2; align-self: flex-start; height: 30px !important; margin-top: 14px; padding: 0 12px !important; font-size: var(--t-small) !important; }
+body.edu-page .v .hero .sub { order: 3; margin-top: 18px !important; font-size: var(--t-h4) !important; line-height: 1.3; }
+body.edu-page .v .hero-l > p:not(.sub):not(.mono) { order: 4; margin-top: 10px !important; font-size: var(--t-body) !important; line-height: 1.55 !important; }
+body.edu-page .v .hero-r { order: 5; position: relative; flex: none; display: block; width: auto; max-width: none; height: 300px; min-height: 0; margin: 4px calc(-1 * var(--edge)) 0; overflow: hidden; }
+body.edu-page .v .hero-peak { position: absolute; left: 0; top: 0; right: auto; width: 100%; height: 100%; max-width: none; transform: none; object-fit: cover; object-position: 50% 47%; opacity: 1; mix-blend-mode: normal;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 68%, transparent 100%); }
+body.edu-page .v .ed-art { display: none; }
+body.edu-page .v .hero-l > p.mono { order: 6; margin: 0 !important; text-align: center; }
+body.edu-page .v .hero .cta { order: 7; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 14px !important; }
+body.edu-page .v .hero .cta a { width: 100%; height: 48px; justify-content: center; font-size: 14px; }
+
+/* ---------- one rhythm down the page ---------- */
+body.edu-page .v section.wrap:not(.hero) { padding-top: 64px !important; padding-bottom: 0 !important; min-height: 0 !important; }
+body.edu-page .e2, body.edu-page .e3 { padding-top: 64px !important; }
+body.edu-page .e2 > section, body.edu-page .e3 > section:first-of-type { margin: 0 !important; padding-top: 0 !important; }
+body.edu-page .e3 > section#faq { margin-top: 64px !important; }
+body.edu-page .e3 > section:last-of-type { padding-top: 40px !important; }
+body.edu-page .ed-end { height: 56px; }
+body.edu-page #program { scroll-margin-top: 0; }
+
+body.edu-page .v .x-sg { margin-top: 24px !important; gap: 32px !important; }
+body.edu-page .v .modbtn { padding: 14px 0; }
+body.edu-page .modi { width: 34px; height: 34px; }
+body.edu-page .v .wkhead { margin-top: 24px; padding-bottom: 10px; }
+body.edu-page .v .modgrid p { font-size: var(--t-body); }
+body.edu-page .v section.wrap > p.mono { margin-top: 20px !important; }
+
+/* ---------- enrolment, FAQ, the closing card ---------- */
+body.edu-page .e3 .enp { padding: 22px 16px !important; }
+body.edu-page .e3 .enp > div:not(.e):first-child { letter-spacing: 0.08em !important; font-size: var(--t-h4) !important; }
+body.edu-page .e3 .ck { font-size: var(--t-body); }
+body.edu-page .fq { gap: 24px; }
+body.edu-page .fq-side, body.edu-page .fq-list { flex: 1 1 100%; }
+body.edu-page .fq-h { margin-top: 18px; }
+body.edu-page .fq-p { margin-top: 10px; }
+body.edu-page .e3 .fq-btn { height: 46px; margin-top: 14px; }
+body.edu-page .fq-q { padding: 16px 0; gap: 14px; }
+body.edu-page .e3 > section:last-of-type .tk { padding: 16px !important; gap: 14px !important; }
+body.edu-page .e3 > section:last-of-type .tk > div:first-child > span { display: none !important; }
+body.edu-page .e3 > section:last-of-type .tk > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; width: 100%; }
+body.edu-page .e3 > section:last-of-type .tk a { justify-content: center; width: 100%; height: 44px !important; min-height: 44px; padding: 0 6px !important; }

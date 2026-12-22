@@ -28,9 +28,9 @@
   const T = () => TXT[ua() ? "ua" : "ru"];
 
   /* ================= the series behind the curve ================= */
-  function model() {
+  // the equity curve is always shown; "Просадка" adds its own chart under it, as on the computer
+  function model(under) {
     const s = S.summary(S.trades);
-    const under = S.state.view === "drawdown";
     const byDate = S.state.axis === "date";
     const pts = [{ time: s.curve[0].t.time, t: s.curve[0].t, i: 0, v: 0, total: 0 }].concat(
       s.curve.map((c, i) => ({ time: c.t.time, t: c.t, i: i + 1, v: pct(under ? c.under : c.total), total: pct(c.total) })));
@@ -162,33 +162,40 @@
   let chartAt = 0;
   function drawCurve() {
     const root = $("stPcv");
-    const m = model();
+    const m = model(false), d = S.state.view === "drawdown" ? model(true) : null;
     const last = m.pts[m.pts.length - 1];
-    const label = `${m.under ? S.words().drawdown : S.words().equity}: ${signed(last.v, 1)}%. ${T().arrows}`;
+    const label = `${S.words().equity}: ${signed(last.v, 1)}%. ${T().arrows}`;
+    const axis = `<div class="xa" aria-hidden="true">${m.ticks.map(t => `<span class="${t.end ? "r" : t.x < 1 ? "l" : ""}" style="left:${t.x.toFixed(2)}%">${t.text}</span>`).join("")}</div>`;
     root.innerHTML = RO +
-      `<div class="cv-g"><div class="ya">${yLabels(m)}</div><div class="cv-p" tabindex="0" role="group" aria-label="${S.esc(label)}">${svg(m, 0, 100)}${CUR}</div>` +
-      `<div class="xa" aria-hidden="true">${m.ticks.map(t => `<span class="${t.end ? "r" : t.x < 1 ? "l" : ""}" style="left:${t.x.toFixed(2)}%">${t.text}</span>`).join("")}</div></div>`;
-    const plot = root.querySelector(".cv-p");
+      `<div class="cv-g"><div class="ya">${yLabels(m)}</div><div class="cv-p" tabindex="0" role="group" aria-label="${S.esc(label)}">${svg(m, 0, 100)}${CUR}</div>${d ? "" : axis}</div>` +
+      (d ? `<div class="dd-h"><span>${S.esc(S.words().drawdown)}</span><b></b></div><div class="cv-g cv-dd"><div class="ya">${yLabels(d)}</div><div class="cv-p">${svg(d, 0, 100)}${CUR}</div>${axis}</div>` : "");
+    const [plot, under] = root.querySelectorAll(".cv-p");
     marks(plot, m, v => v);
     plot.appendChild(plot.querySelector(".st-cur"));
+    if (under) { marks(under, d, v => v); under.appendChild(under.querySelector(".st-cur")); }
     chartAt = m.pts.length - 1;
     const paint = (i, show) => {
       chartAt = i;
       readout(root, m.pts[i], m);
       if (show) cursor(plot, m.pts[i], m, m.pts[i].x); else plot.querySelector(".st-cur").hidden = true;
+      if (!under) return;
+      root.querySelector(".dd-h b").textContent = signed(d.pts[i].v, 1) + "%";
+      if (show) cursor(under, d.pts[i], d, d.pts[i].x); else under.querySelector(".st-cur").hidden = true;
     };
     paint(chartAt, false);
     let down = false;
-    const pick = e => {
-      const r = plot.getBoundingClientRect();
-      paint(nearest(m.pts, (e.clientX - r.left) / r.width * 100), true);
-    };
-    plot.addEventListener("pointerdown", e => { down = true; pick(e); });
-    plot.addEventListener("pointermove", e => { if (down || e.pointerType === "mouse") pick(e); });
-    plot.addEventListener("pointerup", () => { down = false; });
-    // the finger turned into a page scroll: back to the latest value
-    plot.addEventListener("pointercancel", () => { down = false; paint(m.pts.length - 1, false); });
-    plot.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { down = false; paint(m.pts.length - 1, false); } });
+    [plot, under].filter(Boolean).forEach(area => {
+      const pick = e => {
+        const r = area.getBoundingClientRect();
+        paint(nearest(m.pts, (e.clientX - r.left) / r.width * 100), true);
+      };
+      area.addEventListener("pointerdown", e => { down = true; pick(e); });
+      area.addEventListener("pointermove", e => { if (down || e.pointerType === "mouse") pick(e); });
+      area.addEventListener("pointerup", () => { down = false; });
+      // the finger turned into a page scroll: back to the latest value
+      area.addEventListener("pointercancel", () => { down = false; paint(m.pts.length - 1, false); });
+      area.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { down = false; paint(m.pts.length - 1, false); } });
+    });
     plot.addEventListener("keydown", e => {
       const n = m.pts.length - 1;
       const next = { ArrowLeft: chartAt - 1, ArrowRight: chartAt + 1, Home: 0, End: n }[e.key];
@@ -209,29 +216,42 @@
     dialog.innerHTML =
       `<div class="bar"><h2 id="stFsT">${S.esc(S.words().equity)}</h2><button type="button" class="x" aria-label="${T().close}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="square"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
       `<div class="tg" role="group" aria-label="${T().metric}">${["equity", "drawdown"].map(v => `<button type="button" data-view="${v}">${S.esc(v === "equity" ? (ua() ? "Дохідність" : "Доходность") : S.words().drawdown)}</button>`).join("")}</div>` +
-      RO + `<div class="fs-g"><div class="ya"></div><div class="fs-p" tabindex="0" role="group" aria-label="${S.esc(T().fsHint)}"></div><div class="xa" aria-hidden="true"></div></div>`;
+      RO + `<div class="fs-g"><div class="ya"></div><div class="fs-p" tabindex="0" role="group" aria-label="${S.esc(T().fsHint)}"></div><div class="ya fs-dy"></div><div class="fs-d"></div><div class="xa" aria-hidden="true"></div></div>`;
     const plot = dialog.querySelector(".fs-p"), ya = dialog.querySelector(".ya"), xa = dialog.querySelector(".xa");
-    let m;
+    const low = dialog.querySelector(".fs-d"), lowY = dialog.querySelector(".fs-dy");
+    let m, d = null;
     const at = x => (x - v0) / vw * 100;
     const paint = () => {
       const i = chosen < 0 ? m.pts.length - 1 : chosen;
       readout(dialog, m.pts[i], m);
       const cur = plot.querySelector(".st-cur");
-      if (chosen >= 0 && at(m.pts[i].x) >= 0 && at(m.pts[i].x) <= 100) cursor(plot, m.pts[i], m, at(m.pts[i].x)); else cur.hidden = true;
+      const on = chosen >= 0 && at(m.pts[i].x) >= 0 && at(m.pts[i].x) <= 100;
+      if (on) cursor(plot, m.pts[i], m, at(m.pts[i].x)); else cur.hidden = true;
+      if (!d) return;
+      if (on) cursor(low, d.pts[i], d, at(d.pts[i].x)); else low.querySelector(".st-cur").hidden = true;
     };
     const apply = () => {
       plot.querySelector("svg.plot").setAttribute("viewBox", `${v0.toFixed(3)} 0 ${vw.toFixed(3)} 100`);
       marks(plot, m, at);
       plot.appendChild(plot.querySelector(".st-cur"));
+      if (d) {
+        low.querySelector("svg.plot").setAttribute("viewBox", `${v0.toFixed(3)} 0 ${vw.toFixed(3)} 100`);
+        marks(low, d, at);
+        low.appendChild(low.querySelector(".st-cur"));
+      }
       // four dates (or trade numbers) across the part on screen
       const label = p => m.byDate ? S.dmy(p.t.day).slice(0, 6) + p.t.day.slice(2, 4) : "#" + p.i;
       xa.innerHTML = [0, 0.34, 0.66, 1].map((f, k) => `<span class="${k === 0 ? "l" : k === 3 ? "r" : ""}" style="left:${f * 100}%">${label(m.pts[nearest(m.pts, v0 + f * vw)])}</span>`).join("");
       paint();
     };
     const build = () => {
-      m = model();
+      m = model(false);
+      d = S.state.view === "drawdown" ? model(true) : null;
       plot.innerHTML = svg(m, v0, vw) + CUR;
       ya.innerHTML = yLabels(m);
+      dialog.querySelector(".fs-g").classList.toggle("has-dd", !!d);
+      low.innerHTML = d ? svg(d, v0, vw) + CUR : "";
+      lowY.innerHTML = d ? yLabels(d) : "";
       dialog.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === S.state.view)));
       apply();
     };

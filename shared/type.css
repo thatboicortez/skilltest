@@ -25,16 +25,16 @@
 }
 @media (max-width: 767px) {
   :root {
-    --t-h1: clamp(30px, 8.6vw, 34px);
-    --t-h2: clamp(25px, 7vw, 27px);
-    --t-quote: 21px;
-    --t-h3: 21px;
-    --t-h4: 17px;
-    --t-lead: 17px;
-    --t-body: 15px;
-    --t-small: 13.5px;
-    --t-label: 11px;
-    --t-display: clamp(56px, 16vw, 64px);
+    --t-h1: clamp(27px, 7.7vw, 30px);
+    --t-h2: clamp(21px, 6vw, 23px);
+    --t-quote: 17px;
+    --t-h3: 18px;
+    --t-h4: 16px;
+    --t-lead: 15.5px;
+    --t-body: 14.5px;
+    --t-small: 13px;
+    --t-label: 10.5px;
+    --t-display: clamp(46px, 13.5vw, 54px);
   }
 }
 
@@ -92,3 +92,9 @@ html body main :is(.v section.wrap > p.ed-say) span { font-size: inherit !import
 
 /* education, phone: no legend under the countdown strip */
 @media (max-width: 767px) { html body main .cdleg { display: none !important; } }
+
+/* education: only the big statement is a quote; the small mono line under it keeps its own size */
+html body main .v section.wrap > p.mono { font-family: var(--t-mono) !important; font-size: var(--t-small) !important; line-height: 1.6 !important; letter-spacing: 0.12em !important; }
+
+/* phone: the closing statement of the trading approach stays on three lines */
+@media (max-width: 767px) { html body main #join.pf3 .ph { font-size: clamp(16px, 4.9vw, 20px) !important; line-height: 1.28 !important; } }

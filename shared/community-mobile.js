@@ -49,12 +49,15 @@
     const button = row.querySelector(".cm-inb");
     button.addEventListener("click", () => {
       const willOpen = !row.classList.contains("is-open");
-      hold(button, rows);
+      const before = button.getBoundingClientRect().top;
       rows.forEach(other => {
         const open = other === row && willOpen;
         other.classList.toggle("is-open", open);
         other.querySelector(".cm-inb").setAttribute("aria-expanded", open ? "true" : "false");
       });
+      // the panels switch at once, so the tapped title is put back before anything is painted: no shaking
+      const moved = button.getBoundingClientRect().top - before;
+      if (phone.matches && Math.abs(moved) > 0.5) window.scrollBy({ top: moved, behavior: "instant" });
     });
   });
   document.querySelectorAll(".cm-q").forEach(button => button.addEventListener("click", () => {

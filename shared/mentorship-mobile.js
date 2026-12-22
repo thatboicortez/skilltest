@@ -3,24 +3,6 @@
 (function () {
   const phone = window.matchMedia("(max-width: 767px)");
 
-  // a tapped row stays where the finger is while a row above it closes. Following the rows'
-  // own size (before each paint) holds it on a slow phone too, where frames are far apart.
-  function hold(element, rows) {
-    if (!("ResizeObserver" in window)) return;
-    const before = element.getBoundingClientRect().top;
-    const watch = new ResizeObserver(() => {
-      const moved = element.getBoundingClientRect().top - before;
-      if (Math.abs(moved) > 0.5) window.scrollBy({ top: moved, behavior: "instant" });
-    });
-    rows.forEach(row => watch.observe(row));
-    const stop = () => {
-      watch.disconnect();
-      ["touchstart", "wheel"].forEach(type => window.removeEventListener(type, stop));
-    };
-    // the reader's own scrolling always wins
-    ["touchstart", "wheel"].forEach(type => window.addEventListener(type, stop, { passive: true }));
-    setTimeout(stop, 900);
-  }
 
   // a one or two letter word never ends a line (the design sets its paragraphs so).
   // Done here, not in the text, so the desktop wraps stay as they were approved.
@@ -60,8 +42,11 @@
   rows.forEach((row, i) => {
     const button = row.querySelector(".st-b");
     button.addEventListener("click", () => {
-      hold(button, rows);
+      const before = button.getBoundingClientRect().top;
       show(i === current ? -1 : i);
+      // the panels switch at once, so the tapped title is put back before anything is painted: no shaking
+      const moved = button.getBoundingClientRect().top - before;
+      if (phone.matches && Math.abs(moved) > 0.5) window.scrollBy({ top: moved, behavior: "instant" });
     });
   });
 })();

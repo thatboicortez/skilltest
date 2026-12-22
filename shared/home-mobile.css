@@ -78,3 +78,16 @@ body.home .go-free { justify-content: flex-start; gap: 9px; margin-top: 12px; fo
 
 /* ---------- footer ---------- */
 
+
+/* 22 Dec: the label marked in white and set like the lines above; the buttons of the last card sit at its bottom */
+body.home .statements p.st-k { align-self: flex-start; width: max-content; padding: 4px 8px; background: #fff; color: #000; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.22; }
+body.home .st, body.home .st-4 { font-size: clamp(15px, 4.4vw, 17px); }
+body.home main .mf-title { font-size: var(--t-h2) !important; }
+body.home main p.mf-lead { font-family: var(--t-text) !important; font-size: var(--t-body) !important; font-weight: 400 !important; line-height: 1.55 !important; }
+body.home .go-body { min-height: 540px; padding-bottom: 24px; }
+body.home .go-actions { display: flex; align-self: stretch; margin-top: auto; }
+body.home main a.go-btn { width: 100%; }
+body.home .go-free { justify-content: center; }
+body.home .go-photo { height: 80%; }
+html body.home main #philosophy p.mf-lead { font-family: var(--t-text) !important; font-size: var(--t-body) !important; font-weight: 400 !important; line-height: 1.55 !important; }
+html body.home main .statements p.st-k { font-weight: 500 !important; }

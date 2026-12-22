@@ -170,3 +170,13 @@ html.cm-zlock { overflow: hidden; }
 @media (max-height: 500px) { .cm-lb-stage { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .cm-lb[open] { animation: none; } }
 @media (max-width: 767px) { body.community-page .cm-kind--dk { display: none; } }
+
+/* 22 Dec: phone round */
+@media (max-width: 767px) {
+  body.community-page .cm-inp, body.community-page .cm-inp > div { transition: none; }
+  body.community-page .cm-in.is-open .cm-inin { animation: cm-soft 0.25s ease; }
+  body.community-page .cm-inside, body.community-page .cm-acco { overflow-anchor: none; }
+  body.community-page .cm-faq { margin-top: 96px; }
+}
+@keyframes cm-soft { from { opacity: 0; } }
+@media (max-width: 767px) { body.community-page .cm-btns { grid-template-columns: minmax(0, 1fr) minmax(max-content, 1.15fr); } }

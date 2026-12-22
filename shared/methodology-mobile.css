@@ -292,3 +292,8 @@ html.mp-zlock { overflow: hidden; }
 .mp-lg-r { width: 18px; height: 3px; background: #D3BFA8; }
 .mp-lg-i { width: 18px; height: 1px; background: rgba(255,255,255,0.35); }
 @media (prefers-reduced-motion: reduce) { .mp-zm[open] { animation: none; } }
+
+/* 22 Dec: the first line of the page fits two lines; the quote takes less height */
+body.approach-page #approach-hero .lead { max-width: none; }
+body.approach-page #foundation .quote { padding: 12px 14px; gap: 10px; }
+html body.approach-page main #foundation .quote blockquote { font-size: 14.5px !important; line-height: 1.4 !important; }

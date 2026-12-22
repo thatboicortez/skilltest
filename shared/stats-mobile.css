@@ -217,3 +217,14 @@ html.st-zlock { overflow: hidden; }
   .st-fs .tg button::after { bottom: 6px; }
   .st-fs .fs-g { margin-top: 2px; }
 }
+
+/* 22 Dec: the drawdown has its own chart under the equity curve */
+.st-pcv .dd-h { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 0 26px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #777; }
+.st-pcv .dd-h b { font-family: 'Montserrat', system-ui, sans-serif; font-size: 14px; letter-spacing: -0.02em; color: #C9806E; }
+body.stats-page .st-pcv .cv-g.cv-dd { margin-top: 6px; }
+body.stats-page .st-pcv .cv-dd .cv-p { height: 128px; }
+.st-fs .fs-d, .st-fs .fs-dy { display: none; }
+.st-fs .fs-g.has-dd { grid-template-rows: minmax(0, min(58%, 84vw)) minmax(0, min(30%, 44vw)) 16px; }
+.st-fs .fs-g.has-dd .fs-d { display: block; position: relative; min-height: 0; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.st-fs .fs-g.has-dd .fs-dy { display: block; }
+body.stats-page .st-op .ln { margin-top: 0; }
