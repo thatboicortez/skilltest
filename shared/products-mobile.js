@@ -51,6 +51,9 @@
   // the payouts lie side by side and are flipped with a finger, like photos in a post
   window.TheSkillViewer = function (list, index, from) {
     opener = from || null; total = list.length;
+    const ua = window.SiteLang && window.SiteLang.get() === "ua";
+    prev.setAttribute("aria-label", ua ? "Попередня виплата" : "Предыдущая выплата");
+    next.setAttribute("aria-label", ua ? "Наступна виплата" : "Следующая выплата");
     stage.replaceChildren(...list.map(item => {
       const slide = make("div", "np-cz-slide"), img = document.createElement("img");
       img.src = item.src; img.alt = item.alt || ""; img.draggable = false;
