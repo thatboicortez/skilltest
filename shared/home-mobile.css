@@ -51,7 +51,7 @@ body.home .founder-copy { max-width: none; font-size: clamp(15px, 4vw, 16px); li
 body.home .founder-copy p + p { margin-top: 16px; }
 body.home .founder-copy p:nth-child(2) { display: none; }   /* the H4 paragraph is not part of the phone text */
 body.home .founder-copy p.founder-turn { margin: 16px -3px 0; }
-body.home .founder-turn .mk { padding: 1px 3px; background: rgba(211,191,168,0.22); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+body.home .founder-turn .mk { padding: 2px 3px; background: #fff; color: #000; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 body.home .founder-copy p.founder-love { margin-top: 4px; font-size: clamp(17px, 4.6vw, 18px); line-height: 1.4; letter-spacing: -0.01em; }
 
 /* ---------- manifesto ---------- */
