@@ -224,3 +224,8 @@ html { scroll-padding-top: var(--header-height); }
   #medu .md-ls-in li::before { content: ""; position: absolute; left: 0; top: calc(.75em - 2px); width: 4px; height: 4px; background: var(--acc); }
   #medu .md-ls-in > p { margin: 0; }
 }
+
+/* 24 Dec: "2 months of practice" is the big line under the program */
+@media (max-width: 767px) {
+  #medu .md-sp-two h3 { font-size: clamp(30px, 9vw, 40px) !important; font-weight: 800 !important; line-height: 1.08 !important; letter-spacing: -.035em !important; color: var(--acc); }
+}
