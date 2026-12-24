@@ -1,7 +1,6 @@
 /* THE SKILL, /mentorship on phones (Mentorship Mobile V1, 390px artboard). The header and menu are
    in shared/phone-header.css; the stages (rows and chart) are driven by shared/mentorship-mobile.js.
-   The globe is the page's own video: only its box, scale and crop are set here; the two points,
-   the arc and their captions are a layer on top of it, in the coordinates of the same box. */
+   The globe is the page's own video: only its box, scale and crop are set here. */
 
 .mt-ph { display: none; }
 .mt-globe, .mt-gb { display: contents; }
@@ -35,7 +34,6 @@ body.ment-page .mt-gb { display: block; position: absolute; top: -2.5%; width: m
    takes 79% of the box, as the mockup's globe does, and cut to the disc so no video frame shows */
 body.ment-page .mt-globe-video { position: absolute; z-index: 0; top: 7.87%; bottom: auto; left: -24%; width: 150.4%; max-width: none; height: auto; aspect-ratio: 16 / 9; transform: none; mix-blend-mode: normal; -webkit-mask-image: radial-gradient(circle closest-side at 49.2% 49.8%, #000 95%, transparent 100%); mask-image: radial-gradient(circle closest-side at 49.2% 49.8%, #000 95%, transparent 100%); }
 body.ment-page .mt-globe-video.is-on, html:not(.js) body.ment-page .mt-globe-video { opacity: 0.55; }
-body.ment-page .mt-net { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 
 body.ment-page .mt-lead { order: 4; margin-top: 4px; font-size: 14.5px; line-height: 1.55; color: #a8a8a8; }
 body.ment-page .mt-lead--b { order: 5; margin-top: 10px; font-weight: 600; color: #f2f2f2; }
