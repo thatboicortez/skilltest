@@ -36,9 +36,6 @@ body.ment-page .mt-gb { display: block; position: absolute; top: -2.5%; width: m
 body.ment-page .mt-globe-video { position: absolute; z-index: 0; top: 7.87%; bottom: auto; left: -24%; width: 150.4%; max-width: none; height: auto; aspect-ratio: 16 / 9; transform: none; mix-blend-mode: normal; -webkit-mask-image: radial-gradient(circle closest-side at 49.2% 49.8%, #000 95%, transparent 100%); mask-image: radial-gradient(circle closest-side at 49.2% 49.8%, #000 95%, transparent 100%); }
 body.ment-page .mt-globe-video.is-on, html:not(.js) body.ment-page .mt-globe-video { opacity: 0.55; }
 body.ment-page .mt-net { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-body.ment-page span.mt-chip { display: inline-flex; align-items: center; position: absolute; z-index: 2; height: 24px; padding: 0 9px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.3); background: rgba(10,10,10,0.85); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; white-space: nowrap; }
-body.ment-page .mt-chip--you { left: 36.86%; top: 24.29%; transform: translate(calc(-100% - 10px), calc(-100% - 10px)); }
-body.ment-page span.mt-chip--me { left: 82.57%; top: 32.71%; transform: translate(10px, calc(-100% - 10px)); background: var(--accent); border-color: var(--accent); color: #0d0c0a; }
 
 body.ment-page .mt-lead { order: 4; margin-top: 4px; font-size: 14.5px; line-height: 1.55; color: #a8a8a8; }
 body.ment-page .mt-lead--b { order: 5; margin-top: 10px; font-weight: 600; color: #f2f2f2; }
