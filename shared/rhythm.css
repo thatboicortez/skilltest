@@ -55,3 +55,8 @@ html body section.layout h1 { font-family: 'Montserrat', 'Inter', system-ui, san
   /* the trade diagram shrinks with the screen, so its labels have to as well */
   html body .trade .rr { font-size: var(--fs-caption); }
 }
+
+/* touch screens: a block with something to open is as tall as its content, so opening it does not re-centre the block */
+@media (pointer: coarse) {
+  html body :is(main > .section, .cm-sec[id], .v > section.wrap:not(.hero), .e2, .e3 > section):has([aria-expanded]) { min-height: 0; }
+}

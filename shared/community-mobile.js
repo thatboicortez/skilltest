@@ -4,25 +4,6 @@
 (function () {
   const phone = window.matchMedia("(max-width: 767px)");
 
-  // a tapped title stays where the finger is while rows above it close. Following the rows'
-  // own size (before each paint) holds it on a slow phone too, where frames are far apart.
-  function hold(element, rows) {
-    if (!("ResizeObserver" in window)) return;
-    const before = element.getBoundingClientRect().top;
-    const watch = new ResizeObserver(() => {
-      const moved = element.getBoundingClientRect().top - before;
-      if (Math.abs(moved) > 0.5) window.scrollBy({ top: moved, behavior: "instant" });
-    });
-    rows.forEach(row => watch.observe(row));
-    const stop = () => {
-      watch.disconnect();
-      ["touchstart", "wheel"].forEach(type => window.removeEventListener(type, stop));
-    };
-    // the reader's own scrolling always wins
-    ["touchstart", "wheel"].forEach(type => window.addEventListener(type, stop, { passive: true }));
-    setTimeout(stop, 900);
-  }
-
   // a one or two letter word never ends a line (the design sets its paragraphs so).
   // Done here, not in the text, so the desktop wraps stay as they were approved.
   const written = new Map();   // text node -> the text as written, to put back above phone width
@@ -43,26 +24,14 @@
   phone.addEventListener("change", bind);
   bind();
 
-  /* ---------- 01 inside: the first is open, one at a time ---------- */
-  const rows = Array.from(document.querySelectorAll(".cm-in"));
-  rows.forEach(row => {
+  /* ---------- 01 inside: the first is open; each row opens and closes by itself, so nothing jumps ---------- */
+  document.querySelectorAll(".cm-in").forEach(row => {
     const button = row.querySelector(".cm-inb");
     button.addEventListener("click", () => {
-      const willOpen = !row.classList.contains("is-open");
-      const before = button.getBoundingClientRect().top;
-      rows.forEach(other => {
-        const open = other === row && willOpen;
-        other.classList.toggle("is-open", open);
-        other.querySelector(".cm-inb").setAttribute("aria-expanded", open ? "true" : "false");
-      });
-      // the panels switch at once, so the tapped title is put back before anything is painted: no shaking
-      const moved = button.getBoundingClientRect().top - before;
-      if (phone.matches && Math.abs(moved) > 0.5) window.scrollBy({ top: moved, behavior: "instant" });
+      const open = row.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", open ? "true" : "false");
     });
   });
-  document.querySelectorAll(".cm-q").forEach(button => button.addEventListener("click", () => {
-    if (phone.matches) hold(button, Array.from(document.querySelectorAll(".cm-qa")));
-  }));
 
   /* ---------- 02 results: a second set of each row makes the loop seamless ---------- */
   const gallery = document.querySelector(".cm-mq");

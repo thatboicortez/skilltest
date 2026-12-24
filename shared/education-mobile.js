@@ -5,30 +5,18 @@
   if (!root) return;
   const phone = window.matchMedia("(max-width: 767px)");
 
-  /* ---------- accordions: one open at a time in each list, the tapped row stays where it is ---------- */
-  function pin(el) {
-    const y0 = el.getBoundingClientRect().top, t0 = performance.now();
-    const step = () => {
-      const d = el.getBoundingClientRect().top - y0;
-      if (Math.abs(d) > 0.5) window.scrollBy({ top: d, behavior: "instant" });
-      if (performance.now() - t0 < 450) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
+  /* ---------- accordions: each item opens and closes by itself. Nothing above the tapped row ever changes,
+     so the page never has to be scrolled back (that was the shaking on phones) ---------- */
   function set(button, open) {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
     button.setAttribute("aria-expanded", String(open));
     panel.dataset.open = String(open);
   }
-  [".md-ls-b", ".md-fq-b", ".md-inc-b"].forEach(selector => {
-    const buttons = Array.from(root.querySelectorAll(selector));
-    buttons.forEach(button => button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      pin(button);
-      buttons.forEach(other => set(other, other === button && open));
-      if (selector === ".md-inc-b") button.closest(".md-inc").dataset.open = String(open);
-    }));
-  });
+  root.querySelectorAll(".md-ls-b, .md-fq-b, .md-inc-b").forEach(button => button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    set(button, open);
+    if (button.matches(".md-inc-b")) button.closest(".md-inc").dataset.open = String(open);
+  }));
 
   /* ---------- the three formats: tap, arrows, swipe ---------- */
   const tabs = Array.from(root.querySelectorAll(".md-fm-t"));

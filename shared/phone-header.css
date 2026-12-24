@@ -60,3 +60,6 @@ body.phone-shell .mm-cab { display: flex; grid-column: 1 / -1; align-items: cent
   body.phone-shell .mobile-menu, body.phone-shell .mobile-menu-inner, body.phone-shell .menu-button span { transition: none; }
 }
 }
+
+/* touch screens: opening or closing a block never moves the page under the finger */
+@media (max-width: 899px), (pointer: coarse) { html, body { overflow-anchor: none; } }

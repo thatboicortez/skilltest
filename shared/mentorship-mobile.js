@@ -23,30 +23,25 @@
   phone.addEventListener("change", bind);
   bind();
 
-  /* ---------- 01 how we work: the first stage is open, one at a time, a second tap closes it ---------- */
+  /* ---------- 01 how we work: the first stage is open; each opens and closes by itself, so nothing jumps.
+     The chart lights the stage opened last ---------- */
   const rows = Array.from(document.querySelectorAll(".st"));
   const chart = document.querySelector(".hw-ch");
   if (!chart) return;
   const marks = [".bd", ".gd", ".cp", ".cn"].map(selector => Array.from(chart.querySelectorAll(selector)));
-  let current = 0;
-
-  function show(stage) {
-    current = stage;
-    rows.forEach((row, i) => {
-      row.querySelector(".st-b").setAttribute("aria-expanded", i === stage ? "true" : "false");
-      row.querySelector(".acc-b").dataset.open = i === stage ? "true" : "false";
-    });
-    marks.forEach(list => list.forEach((mark, i) => { mark.dataset.on = i === stage ? "true" : "false"; }));
-  }
+  const opened = rows.map((row, i) => i).filter(i => rows[i].querySelector(".st-b").getAttribute("aria-expanded") === "true");
 
   rows.forEach((row, i) => {
     const button = row.querySelector(".st-b");
     button.addEventListener("click", () => {
-      const before = button.getBoundingClientRect().top;
-      show(i === current ? -1 : i);
-      // the panels switch at once, so the tapped title is put back before anything is painted: no shaking
-      const moved = button.getBoundingClientRect().top - before;
-      if (phone.matches && Math.abs(moved) > 0.5) window.scrollBy({ top: moved, behavior: "instant" });
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      row.querySelector(".acc-b").dataset.open = String(open);
+      const at = opened.indexOf(i);
+      if (at >= 0) opened.splice(at, 1);
+      if (open) opened.push(i);
+      const lit = opened.length ? opened[opened.length - 1] : -1;
+      marks.forEach(list => list.forEach((mark, k) => { mark.dataset.on = String(k === lit); }));
     });
   });
 })();

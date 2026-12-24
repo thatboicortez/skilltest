@@ -172,10 +172,3 @@ body.ment-page .mt-end { display: none; }
 }
 }
 
-/* 22 Dec: the stages switch at once (no shaking), the text fades in */
-@media (max-width: 767px) {
-  body.ment-page .acc-b, body.ment-page .acc-b > div { transition: none; }
-  body.ment-page .acc-b[data-open="true"] .st-in { animation: mt-soft 0.25s ease; }
-  body.ment-page .st { overflow-anchor: none; }
-}
-@keyframes mt-soft { from { opacity: 0; } }
