@@ -74,10 +74,6 @@ html { scroll-padding-top: var(--header-height); }
 #medu .md-vi .md-pl{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
 #medu .md-vi .md-pl li{position:relative;padding-left:14px;font-size:14.5px !important;line-height:1.45 !important;color:#e6e6e6}
 #medu .md-vi .md-pl li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;background:var(--acc)}
-#medu .md-sp-tq{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;margin:36px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.12)}
-#medu .md-sp-tq .md-qm{display:block;width:20px;height:auto;margin-top:3px;fill:var(--acc)}
-#medu .md-sp-tq p{font-family:Montserrat,sans-serif !important;font-weight:600 !important;font-size:16px !important;line-height:1.4 !important;letter-spacing:-.015em !important;color:#f4f4f4}
-#medu .md-sp-tq p span{display:block;font-weight:300 !important;color:var(--acc)}
 #medu .md-sp-prog{scroll-margin-top:62px}
 #medu .md-sp-ls{margin-top:8px}
 #medu .md-sp-tr{position:relative;height:1px;margin-top:24px;background:linear-gradient(90deg,rgba(211,191,168,.8) 0,rgba(211,191,168,.22) 34%,rgba(255,255,255,.07) 100%)}
@@ -105,11 +101,7 @@ html { scroll-padding-top: var(--header-height); }
 #medu .md-ls-in{display:flex;flex-direction:column;gap:12px;padding:2px 0 18px 40px}
 #medu .md-ls-in .md-k{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace !important;font-size:10px !important;font-weight:500 !important;letter-spacing:.16em !important;color:var(--acc);text-transform:uppercase}
 #medu .md-ls-in p{margin-top:4px;font-size:14px !important;line-height:1.5 !important;color:#b5b5b5}
-#medu .md-sp-prog .md-sp-tq{margin-top:40px;padding-top:0;border-top:0}
 #medu .md-sp-90{margin-top:24px}
-#medu .md-sp-two{margin-top:24px}
-#medu .md-sp-two h3{font-family:Montserrat,sans-serif !important;font-weight:700 !important;font-size:18px !important;line-height:1.25 !important;letter-spacing:-.02em !important;color:#fff}
-#medu .md-sp-two p{margin-top:6px;font-size:14px !important;line-height:1.5 !important;color:#a8a8a8}
 #medu .md-sp-90 svg{display:block;width:100%;height:auto}
 #medu .md-fm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px;border-bottom:1px solid rgba(255,255,255,.12)}
 #medu .md-fm-t{position:relative;min-height:46px;padding:0 4px;border:0;border-radius:0;background:transparent;color:#8a8a8a;font:500 14px Inter,system-ui,sans-serif !important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s ease}
@@ -225,8 +217,15 @@ html { scroll-padding-top: var(--header-height); }
   #medu .md-ls-in > p { margin: 0; }
 }
 
-/* 24 Dec: the continuation reads like the theory line above it */
+/* 24 Dec: two months of practice under the program, same words as on the computer */
 @media (max-width: 767px) {
-  #medu .md-sp-two h3 { font-family: Montserrat, sans-serif !important; font-size: 16px !important; font-weight: 600 !important; line-height: 1.4 !important; letter-spacing: -.015em !important; color: #f4f4f4; }
-  #medu .md-sp-two h3 span { display: block; font-weight: 300 !important; color: var(--acc); }
+  #medu .md-lp { margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.12); }
+  #medu .md-lp-cap { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: .24em !important; color: var(--acc); }
+  #medu .md-lp h3.md-lp-h { margin: 14px 0 0; font-family: Montserrat, sans-serif !important; font-size: clamp(26px, 8vw, 32px) !important; font-weight: 700 !important; line-height: 1.08 !important; letter-spacing: -.035em !important; color: #fff; }
+  #medu .md-lp .lp-acc { color: var(--acc); }
+  #medu .md-lp .md-sp-90 { margin-top: 18px; }
+  #medu .md-lp p.md-lp-t { margin-top: 22px; font-family: Montserrat, sans-serif !important; font-size: clamp(16px, 4.5vw, 18px) !important; font-weight: 600 !important; line-height: 1.42 !important; letter-spacing: -.015em !important; color: #f4f4f4; }
+  #medu .md-lp p.md-lp-t + p.md-lp-t { margin-top: 14px; }
+  #medu .md-lp p.md-lp-t span { font-weight: 300 !important; color: var(--acc); }
+  #medu .md-lp p.md-lp-note { margin-top: 16px; font-size: 13px !important; line-height: 1.55 !important; color: #8a8a8a; }
 }
