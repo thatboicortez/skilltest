@@ -37,14 +37,13 @@ html { scroll-padding-top: var(--header-height); }
 #medu .md-sp-peak{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none!important;object-fit:cover;object-position:50% 47%;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 24%,#000 68%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 24%,#000 68%,transparent 100%)}
 #medu .md-sp-hero-art{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 24%,#000 46%);mask-image:linear-gradient(90deg,transparent 0,transparent 24%,#000 46%)}
 #medu .md-sp-hero-art .md-sp-peak{left:26%}
-#medu .md-sp-docs{position:absolute;left:0;right:0;top:calc(63px + 1.96 * clamp(34px, 10.6vw, 42px));height:clamp(165px, calc(40vw + 15px), 183px);pointer-events:none}
+#medu .md-sp-docs{position:absolute;left:0;right:0;top:calc(95px + 1.96 * clamp(34px, 10.6vw, 42px));height:clamp(165px, calc(40vw + 15px), 183px);pointer-events:none}
 #medu .md-sp-docs svg{display:block;width:100%;height:100%;overflow:visible}
 #medu .md-sp-hero-in{padding:28px var(--pad) 0}
 #medu .md-kd{display:flex;align-items:center;width:max-content;max-width:100%;height:24px;margin-top:11px;padding:0 10px;border:1px solid rgba(211,191,168,.4);font-family:Inter,system-ui,-apple-system,sans-serif !important;font-size:11.5px !important;font-weight:500 !important;line-height:1 !important;letter-spacing:.01em !important;color:var(--acc);white-space:nowrap}
 #medu .md-sp-hero h1{margin-top:0;font-family:Montserrat,sans-serif !important;font-weight:700 !important;font-size:clamp(34px,10.6vw,42px) !important;line-height:.98 !important;letter-spacing:-.045em !important}
-#medu .md-sp-hero-tx{margin-top:clamp(165px,calc(40vw + 15px),183px)}
-#medu .md-sp-sub{font-family:Montserrat,sans-serif !important;font-weight:600 !important;font-size:17px !important;line-height:1.3 !important;letter-spacing:-.01em !important}
-#medu .md-sp-desc{margin-top:10px;font-size:14.5px !important;line-height:1.55 !important;color:#a3a3a3}
+#medu .md-sp-hero-tx{margin-top:calc(40px + clamp(165px, calc(40vw + 15px), 183px))}
+#medu .md-sp-desc{margin-top:0;font-size:14.5px !important;line-height:1.55 !important;color:#a3a3a3}
 #medu .md-d90{margin-top:18px}
 #medu .md-v1{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
 #medu .md-v1 .md-lt{display:flex;align-items:center;gap:12px}
