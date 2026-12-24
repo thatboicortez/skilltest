@@ -176,7 +176,7 @@ html.cm-zlock { overflow: hidden; }
   body.community-page .cm-inp, body.community-page .cm-inp > div { transition: none; }
   body.community-page .cm-in.is-open .cm-inin { animation: cm-soft 0.25s ease; }
   body.community-page .cm-inside, body.community-page .cm-acco { overflow-anchor: none; }
-  body.community-page .cm-faq { margin-top: 96px; }
+  body.community-page .cm-faq { margin-top: 20px; }   /* 24 Dec: the same step as on the group training page */
 }
 @keyframes cm-soft { from { opacity: 0; } }
 @media (max-width: 767px) { body.community-page .cm-btns { grid-template-columns: minmax(0, 1fr) minmax(max-content, 1.15fr); } }
