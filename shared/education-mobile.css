@@ -209,3 +209,9 @@ html { scroll-padding-top: var(--header-height); }
 @media (prefers-reduced-motion:reduce) {
 #medu .md-acc-b,#medu .md-acc-b>div,#medu .md-fm-p,#medu .md-fm-t,#medu .md-fm-t::after,#medu .md-pm,#medu .md-pm svg,#medu .md-pm .md-v{transition:none!important}
 }
+
+/* 24 Dec: avatars are round */
+#medu .md-avs span { width: 28px; height: 28px; margin-left: -8px; border: 2px solid #0d0d0d; border-radius: 50%; background: #262626; overflow: hidden; }
+#medu .md-avs .md-me { margin-left: 0; border: 0; background: #fff; }
+#medu .md-avs svg { display: block; width: 100%; height: 100%; }
+#medu .md-who .md-me { border-radius: 50%; }

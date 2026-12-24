@@ -1,5 +1,5 @@
 /* THE SKILL, /methodology on phones (Trading Approach Mobile V2, 390px artboard).
-   The header and menu are in shared/phone-header.css; the pop-up charts are driven by
+   The header and menu are in shared/phone-header.css; the pop-up charts are the trend row is driven by
    shared/methodology-mobile.js. Everything prefixed mp- belongs to this file.
    Outside the media query: only what must not show on larger screens, and the chart viewer
    (a phone turned sideways is wider than 767px while the viewer is still open). */
@@ -91,14 +91,8 @@ body.approach-page .mp-ch-hd {
   color: #8a8a8a; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.14em;
 }
 body.approach-page .mp-ch-hd .mp-acc { margin-left: auto; }
-body.approach-page .zx-ic {
-  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: 0 -4px 0 0; padding: 0;
-  border: 1px solid rgba(255,255,255,0.2); border-radius: 0; background: rgba(255,255,255,0.03); cursor: zoom-in;
-}
-body.approach-page .zx-ic::after { content: ""; position: absolute; inset: -7px; }   /* a 44px target around the 30px square */
-body.approach-page .zx-ic:focus-visible { outline: 1px solid #D3BFA8; outline-offset: 2px; }
 
-body.approach-page .mp-ch { position: relative; cursor: zoom-in; }
+body.approach-page .mp-ch { position: relative; }
 body.approach-page .mp-ch .ch-svg { display: block; width: 100%; height: auto; }
 body.approach-page .mp-ch .rl { position: absolute; transform: translateX(-100%); color: #D3BFA8; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; line-height: 1; }
 body.approach-page .mp-ch .tr-l { position: absolute; top: 0; right: 0; color: rgba(255,255,255,0.5); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.16em; line-height: 1; }
@@ -143,7 +137,7 @@ body.approach-page .mp-edge-lead { margin: 18px 0 0; color: #fff; font-family: '
 body.approach-page .mp-tc { position: relative; }
 body.approach-page .mp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
 body.approach-page .mp-w1row { display: flex; align-items: stretch; gap: 14px; }
-body.approach-page .mp-w1 { position: relative; flex: none; width: 120px; cursor: zoom-in; }
+body.approach-page .mp-w1 { position: relative; flex: none; width: 120px; }
 body.approach-page .w1-svg { display: block; width: 120px; height: 100%; min-height: 170px; }
 body.approach-page .mp-tc .mp-tf { position: absolute; left: 8px; top: 7px; color: #fff; font-family: 'Montserrat', system-ui, sans-serif; font-size: 13px; font-weight: 700; line-height: 1; }
 body.approach-page .mp-w1t, body.approach-page .mp-h4t { min-width: 0; }
@@ -155,7 +149,7 @@ body.approach-page .mp-tc .mp-w1t p, body.approach-page .mp-tc .mp-h4t p { margi
 body.approach-page .mp-band { display: block; width: 100%; height: 22px; overflow: visible; }
 body.approach-page .mp-band line { stroke: #D3BFA8; stroke-opacity: 0.7; stroke-dasharray: 3 3; stroke-width: 1; }
 body.approach-page .mp-band circle { fill: #D3BFA8; }
-body.approach-page .mp-h4 { position: relative; cursor: zoom-in; }
+body.approach-page .mp-h4 { position: relative; }
 body.approach-page .h4-svg { display: block; width: 100%; height: auto; }
 body.approach-page .mp-h4-l { position: absolute; inset: 0; pointer-events: none; }
 body.approach-page .mp-h4-l .bd { position: absolute; padding: 2px 6px; background: #0b0b0b; border: 1px solid rgba(255,255,255,0.5); color: #fff; font-size: 11px; font-weight: 500; line-height: 13px; white-space: nowrap; }
@@ -238,62 +232,11 @@ body.approach-page #join .td:active .go svg { transform: translateX(4px); }
   body.approach-page .t3p, body.approach-page .t3b .chev, body.approach-page #join .td * { transition: none; }
 }
 
-/* ---------- the chart viewer (opened from the phone layout only) ---------- */
-.mp-zm {
-  --pad: clamp(20px, 5.4vw, 22px);
-  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
-  border: 0; border-radius: 0; background: #030303; color: #fff; overflow: hidden; touch-action: pan-x pinch-zoom;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-.mp-zm::backdrop { background: #030303; }
-.mp-zm[open] { animation: mp-zm-in 0.25s ease; }
-@keyframes mp-zm-in { from { opacity: 0; } }
-html.mp-zlock { overflow: hidden; }
-.mp-zm * { box-sizing: border-box; }
-.mp-zm .mp-acc { color: #D3BFA8; }
-.mp-zm-box { display: flex; flex-direction: column; height: 100%; padding-bottom: env(safe-area-inset-bottom); }
-.mp-zm-bar {
-  flex: none; display: flex; align-items: center; gap: 12px; height: calc(58px + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top) max(calc(var(--pad) - 12px), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.mp-zm-t { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; color: #8a8a8a; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.14em; }
-.mp-zm-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-.mp-zm-x:focus-visible { outline: 1px solid #D3BFA8; outline-offset: -4px; }
-.mp-zm-scroll {
-  flex: 1; min-height: 0; display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin; scrollbar-color: #2c2c2c transparent; padding: 0 0 0 max(var(--pad), env(safe-area-inset-left));
-}
-.mp-zm-scroll::-webkit-scrollbar { height: 4px; }
-.mp-zm-scroll::-webkit-scrollbar-thumb { background: #2c2c2c; }
-.mp-zm-scroll::-webkit-scrollbar-track { background: transparent; }
-.mp-zm-tr { flex: none; padding-right: max(var(--pad), env(safe-area-inset-right)); }
-.mp-zm-tr.mp-zr { --zh: min(460px, calc(100vh - 190px)); }
-.mp-zm-tr.mp-zt { --zh: min(360px, calc(100vh - 150px)); }
-@supports (height: 100dvh) {
-  .mp-zm-tr.mp-zr { --zh: min(460px, calc(100dvh - 190px)); }
-  .mp-zm-tr.mp-zt { --zh: min(360px, calc(100dvh - 150px)); }
-}
-.mp-zm .mp-zr svg { display: block; height: var(--zh); width: calc(var(--zh) * 1136 / 548); }
-.mp-zm .mp-zr svg text[data-i18n^="rg."] { font-size: 13px; }
-.mp-zt-box { position: relative; height: var(--zh); width: calc(var(--zh) * 1136 / 403); line-height: normal; }
-.mp-zt-box img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.mp-zt-box .tf { position: absolute; top: 5.4%; color: #fff; font-family: 'Montserrat', system-ui, sans-serif; font-size: 18px; font-weight: 700; }
-.mp-zt-box .tgl { position: absolute; padding: 5px 10px; background: #0b0b0b; border: 1px solid rgba(255,255,255,0.5); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
-.mp-zt-box .tgl--tp { border-color: rgba(211,191,168,0.7); color: #D3BFA8; }
-.mp-zt-box .rr { position: absolute; color: #D3BFA8; font-family: 'Montserrat', system-ui, sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap; }
-.mp-zm-foot {
-  flex: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 var(--pad) 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); text-transform: uppercase;
-  color: #cfcfcf; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
-}
-.mp-zm-foot > span { display: flex; align-items: center; gap: 8px; }
-.mp-zm-foot > .mp-mute { color: #8a8a8a; }
-.mp-zm[data-k="range"] .mp-zt, .mp-zm[data-k="trade"] .mp-zr { display: none; }
-.mp-lg-r { width: 18px; height: 3px; background: #D3BFA8; }
-.mp-lg-i { width: 18px; height: 1px; background: rgba(255,255,255,0.35); }
-@media (prefers-reduced-motion: reduce) { .mp-zm[open] { animation: none; } }
-
 /* 22 Dec: the first line of the page fits two lines; the quote takes less height */
 body.approach-page #approach-hero .lead { max-width: none; }
 body.approach-page #foundation .quote { padding: 12px 14px; gap: 10px; }
 html body.approach-page main #foundation .quote blockquote { font-size: 14.5px !important; line-height: 1.4 !important; }
+
+/* keys of the chart legends */
+.mp-lg-r { width: 18px; height: 3px; background: #D3BFA8; }
+.mp-lg-i { width: 18px; height: 1px; background: rgba(255,255,255,0.35); }

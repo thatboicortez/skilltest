@@ -14,7 +14,7 @@ body.home .st {
   font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: clamp(16px, 4.9vw, 20px); line-height: 1.22; letter-spacing: -0.022em;
 }
 body.home .st-1 { margin-top: 0; }
-body.home .st-2, body.home .st-4 { margin-left: 36%; }
+body.home .st-2, body.home .st-4 { margin-left: 44%; }
 body.home .st-4 { font-weight: 600; font-size: 19px; line-height: 1.18; letter-spacing: -0.03em; }
 body.home .st-k {
   margin: 44px 0 0; color: var(--accent); white-space: nowrap;
@@ -80,7 +80,7 @@ body.home .go-free { justify-content: flex-start; gap: 9px; margin-top: 12px; fo
 
 
 /* 22 Dec: the label marked in white and set like the lines above; the buttons of the last card sit at its bottom */
-body.home .statements p.st-k { align-self: flex-start; width: max-content; padding: 4px 8px; background: #fff; color: #000; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.22; }
+body.home .statements p.st-k { align-self: flex-start; width: max-content; padding: 1px 6px 2px; background: #fff; color: #000; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
 body.home .st, body.home .st-4 { font-size: clamp(15px, 4.4vw, 17px); }
 body.home main .mf-title { font-size: var(--t-h2) !important; }
 body.home main p.mf-lead { font-family: var(--t-text) !important; font-size: var(--t-body) !important; font-weight: 400 !important; line-height: 1.55 !important; }
@@ -91,3 +91,10 @@ body.home .go-free { justify-content: center; }
 body.home .go-photo { height: 80%; }
 html body.home main #philosophy p.mf-lead { font-family: var(--t-text) !important; font-size: var(--t-body) !important; font-weight: 400 !important; line-height: 1.55 !important; }
 html body.home main .statements p.st-k { font-weight: 500 !important; }
+
+/* 24 Dec: the last card is nearly square; the mountain sits right under the heading and the rest is cut off */
+body.home .go { overflow: hidden; }
+body.home .go-body { min-height: min(calc(100vw - 2 * var(--edge)), 400px); padding-top: 24px; padding-bottom: 20px; }
+body.home .go-photo { top: 0; bottom: auto; height: auto; object-position: 50% 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%); }
+body.home .go::after { background: linear-gradient(180deg, #0a0a0a 0%, rgba(10,10,10,0.85) 24%, rgba(10,10,10,0) 40%), linear-gradient(0deg, rgba(10,10,10,0.75) 0%, rgba(10,10,10,0) 34%); }
