@@ -1,0 +1,1382 @@
+:root {
+  --ink: #0c0d10;
+  --surface: #191b21;
+  --control: #24272f;
+  --bone: #f3f0e8;
+  --bone-dim: #cfcbc0;
+  --flame: #ff5a36;
+  --flame-text: #ff7b5c;
+  --card-red: #d93813;
+  --muted: #a3a5ae;
+  --yellow: #f2b632;
+  --blue: #8fb8ff;
+  --mint: #86d3ac;
+  --track: #343843;
+  --display: 'Unbounded Variable', system-ui, sans-serif;
+  color: var(--bone);
+  background: var(--ink);
+  font-family: 'Onest Variable', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+h1,
+h2,
+p,
+fieldset {
+  margin: 0;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* A phone on a phone, a column of a phone on a computer. */
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  height: 100dvh;
+  max-height: 920px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  overflow: hidden;
+  animation: appear 0.18s ease-out;
+}
+
+#root {
+  display: grid;
+  min-height: 100dvh;
+  align-items: center;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Buttons */
+
+.button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 12px;
+  border-radius: 27px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: scale 0.12s ease-out;
+}
+
+button.button:active {
+  scale: 0.97;
+}
+
+.button.large {
+  flex: none;
+  height: 60px;
+  border-radius: 30px;
+  font-size: 18px;
+}
+
+.button.narrow {
+  flex: 0 0 104px;
+}
+
+.flame {
+  color: var(--ink);
+  background: var(--flame);
+}
+
+.bone {
+  color: var(--ink);
+  background: var(--bone);
+}
+
+.control {
+  background: var(--control);
+  font-weight: 600;
+}
+
+.off {
+  color: var(--muted);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.round {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.link {
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  height: 44px;
+  text-align: center;
+}
+
+.top-bar h1 {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.top-bar p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Cards. The size here is the same as CARD_W and CARD_H in layout.ts. */
+
+.card {
+  --edge: var(--ink);
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 124px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--bone);
+  box-shadow: 0 0 0 2px var(--edge);
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 25px;
+  text-align: left;
+}
+
+.card-red {
+  color: var(--card-red);
+}
+
+.card-rank {
+  display: block;
+  letter-spacing: -0.5px;
+}
+
+.card-suit {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+
+.card-suit-big {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 40px;
+  height: 40px;
+}
+
+.card-compact {
+  padding: 8px 9px;
+  font-size: 31px;
+  line-height: 33px;
+}
+
+.card-compact .card-suit {
+  width: 26px;
+  height: 26px;
+}
+
+.card-dim {
+  background: var(--bone-dim);
+}
+
+.card-dim.card-red {
+  color: #b52a0a;
+}
+
+.card-selected {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px var(--flame);
+}
+
+.card-back,
+.face {
+  display: block;
+  flex: none;
+}
+
+.card-back {
+  width: 100%;
+  height: 100%;
+}
+
+/* Home */
+
+.hero {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 28px 24px;
+  border-radius: 0 0 40px 40px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--flame);
+}
+
+.hero-app {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin-top: clamp(14px, 4vh, 36px);
+  font-family: var(--display);
+  font-size: clamp(48px, 15vw, 68px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hero-about {
+  margin: 6px 0 0 3px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.hero-cards {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  width: 0;
+  height: 176px;
+  scale: 1.35;
+  transform-origin: 50% 100%;
+}
+
+.hero-cards .card {
+  --edge: transparent;
+  position: absolute;
+  top: 26px;
+  left: -44px;
+}
+
+.hero-cards .hero-left {
+  transform: translateX(-72px) translateY(14px) rotate(-13deg);
+}
+
+.hero-cards .hero-right {
+  transform: translateX(72px) translateY(14px) rotate(13deg);
+}
+
+.hero-cards .hero-middle {
+  color: var(--flame);
+  background: var(--ink);
+  box-shadow: 0 0 0 5px var(--flame);
+}
+
+.hero-middle .card-rank {
+  color: var(--bone);
+}
+
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 20px;
+  margin-top: -30px;
+  z-index: 1;
+}
+
+@media (min-height: 760px) {
+  .hero-cards {
+    bottom: 84px;
+    scale: 1.48;
+  }
+
+  .home-actions {
+    padding-bottom: 34px;
+  }
+}
+
+/* New game */
+
+.setup {
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.setup-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  padding: 22px 0;
+  overflow-y: auto;
+}
+
+legend {
+  padding: 0 0 10px;
+  font-weight: 700;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mode {
+  --edge-here: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 14px;
+  border-radius: 28px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.mode[aria-pressed='true'] {
+  --edge-here: var(--flame);
+  color: var(--ink);
+  background: var(--flame);
+}
+
+.mode-about {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.mode[aria-pressed='true'] .mode-about {
+  color: inherit;
+}
+
+.mode-cards {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 88px;
+}
+
+.mode-cards .card {
+  --edge: var(--edge-here);
+  position: absolute;
+  top: 0;
+  left: 0;
+  scale: 0.62;
+  transform-origin: 0 0;
+  box-shadow: 0 0 0 4px var(--edge);
+}
+
+.mode-cards .card:nth-child(1) {
+  transform: translate(0, 8px) rotate(-6deg);
+}
+
+.mode-cards .card:nth-child(2) {
+  transform: translate(58px, 2px) rotate(2deg);
+}
+
+.mode-cards .card:nth-child(3) {
+  transform: translate(118px, 4px) rotate(8deg);
+}
+
+.mode-arrow {
+  width: 34px;
+  height: 29px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mode-cards .mode-arrow {
+  position: absolute;
+  top: 24px;
+  left: 102px;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.counts button {
+  height: 52px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.counts button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--bone);
+}
+
+.hint {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.counts + .hint {
+  margin-top: 8px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  text-align: left;
+}
+
+.switch strong {
+  font-weight: 600;
+}
+
+.switch-track {
+  flex: none;
+  width: 56px;
+  height: 32px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #3a3e49;
+}
+
+.switch-track::before {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--bone);
+  content: '';
+  transition: transform 0.16s ease-out;
+}
+
+.switch[aria-checked='true'] .switch-track {
+  background: var(--flame);
+}
+
+.switch[aria-checked='true'] .switch-track::before {
+  background: var(--ink);
+  transform: translateX(24px);
+}
+
+/* Game */
+
+.board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game .top-bar {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  left: 16px;
+}
+
+.table {
+  position: absolute;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.seat {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px;
+  margin-left: -50px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.seat > span {
+  color: var(--muted);
+}
+
+.seat > .hot {
+  color: var(--flame-text);
+}
+
+.seat strong {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.seat-face {
+  position: relative;
+}
+
+.seat-out .face {
+  opacity: 0.4;
+}
+
+.shield {
+  position: absolute;
+  right: -9px;
+  bottom: -6px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--bone);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.shield svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--ink);
+}
+
+.stock {
+  position: absolute;
+  width: 112px;
+  height: 72px;
+  transform-origin: 0 0;
+}
+
+.stock > span {
+  position: absolute;
+}
+
+.stock-trump,
+.stock-suit {
+  color: var(--ink);
+  background: var(--bone);
+}
+
+.stock-trump {
+  top: 10px;
+  left: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  width: 76px;
+  height: 50px;
+  padding-right: 7px;
+  border-radius: 8px;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.stock-trump.alone {
+  left: 0;
+}
+
+.stock-trump svg {
+  width: 15px;
+}
+
+.stock .card-red {
+  color: var(--card-red);
+}
+
+.stock-under,
+.stock-back {
+  width: 50px;
+  height: 70px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.stock-under {
+  top: 4px;
+  left: 4px;
+  background: #b93414;
+}
+
+.stock-back {
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+.stock-suit {
+  top: 14px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.stock-suit svg {
+  width: 26px;
+}
+
+.stock-text {
+  position: absolute;
+  transform: translateY(-50%);
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.stock-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stock-text span {
+  color: var(--muted);
+}
+
+.place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 88px;
+  height: 124px;
+}
+
+.place-attack .card,
+.place-defense .card {
+  --edge: var(--surface);
+}
+
+.flight {
+  z-index: 400;
+  border-radius: 14px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card-button {
+  display: block;
+  border-radius: 14px;
+  cursor: default;
+}
+
+.place-hand .card-button {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 88px;
+  height: 124px;
+  border: 3px dashed #6b6e78;
+  border-radius: 14px;
+}
+
+.transfer-hint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.refusal {
+  position: absolute;
+  left: 28px;
+  z-index: 350;
+  max-width: min(300px, calc(100% - 56px));
+  padding: 12px 18px;
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--yellow);
+  font-weight: 600;
+  line-height: 21px;
+  text-wrap: balance;
+  pointer-events: none;
+  animation: refusal 0.16s ease-out;
+}
+
+@keyframes refusal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.time-line {
+  position: absolute;
+  right: 16px;
+  left: 16px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.time-line div {
+  height: 6px;
+  border-radius: 3px;
+  transform-origin: 0 50%;
+  animation: time-line linear both;
+}
+
+@keyframes time-line {
+  0%,
+  47% {
+    background: var(--mint);
+  }
+  53%,
+  72% {
+    background: var(--yellow);
+  }
+  78%,
+  100% {
+    background: var(--flame);
+  }
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.time-ring {
+  position: absolute;
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 4;
+}
+
+.time-left {
+  stroke-dasharray: 100 100;
+  stroke-linecap: round;
+  animation: time-ring linear both;
+}
+
+@keyframes time-ring {
+  0%,
+  47% {
+    stroke: var(--mint);
+  }
+  53%,
+  72% {
+    stroke: var(--yellow);
+  }
+  78%,
+  100% {
+    stroke: var(--flame);
+  }
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+  }
+}
+
+.controls {
+  position: absolute;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+dialog {
+  width: min(358px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  color: var(--bone);
+  background: var(--control);
+}
+
+dialog::backdrop {
+  background: rgb(12 13 16 / 0.72);
+}
+
+dialog > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 20px 20px;
+}
+
+dialog h2 {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+dialog p {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+
+dialog .button {
+  flex: none;
+}
+
+dialog .control {
+  background: #343843;
+}
+
+/* End of the game */
+
+.end {
+  padding: calc(clamp(16px, 4.5vh, 40px) + env(safe-area-inset-top)) 16px
+    calc(8px + env(safe-area-inset-bottom));
+  color: var(--ink);
+}
+
+.end-me {
+  background: var(--bone);
+}
+
+.end-other {
+  background: var(--yellow);
+}
+
+.end-draw {
+  background: var(--blue);
+}
+
+.end-title {
+  text-align: center;
+}
+
+.end-title h1 {
+  font-family: var(--display);
+  font-size: clamp(34px, 11vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.end-title p {
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.end-art {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 12px;
+}
+
+.fool-art {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.fool-rank {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.statistics {
+  width: 100%;
+  padding: 10px 20px;
+  border-radius: 28px;
+  border-spacing: 0;
+  color: var(--bone);
+  background: var(--ink);
+  line-height: 22px;
+}
+
+.statistics th,
+.statistics td {
+  height: clamp(28px, 3.9vh, 33px);
+  padding: 0;
+  font-weight: 400;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.statistics th:first-child {
+  text-align: left;
+}
+
+.statistics thead th {
+  width: 62px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.statistics thead th:first-child {
+  width: auto;
+  color: var(--bone);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.statistics th span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.statistics .mine > * {
+  font-weight: 700;
+}
+
+.statistics .quiet {
+  color: var(--muted);
+}
+
+.statistics .won {
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.statistics .lost {
+  color: var(--flame-text);
+  font-weight: 700;
+}
+
+.end-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  z-index: 1;
+}
+
+.end-me .button {
+  background: var(--flame);
+}
+
+.end-other .button {
+  background: var(--bone);
+}
+
+.end-draw .button {
+  color: var(--bone);
+  background: var(--ink);
+}
+
+/* The hat falls once, then the faces live in calm loops. Mostly still, only transforms. */
+
+.blink,
+.mouth-sad,
+.mouth-open,
+.brow-left,
+.brow-right,
+.pupils,
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.fool,
+.hat,
+.lone-hat,
+.fan-card {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.hat-drop {
+  animation: hat-drop 1.15s 0.25s both;
+}
+
+.fan-card {
+  animation: fan-card 0.24s ease-out both;
+}
+
+.fool,
+.fool * {
+  --rest: 1.6s;
+}
+
+.blink {
+  animation: blink 5s linear infinite;
+}
+
+.late {
+  animation-delay: -1.9s;
+}
+
+.fool-sad {
+  animation:
+    hat-hit 0.3s 0.55s ease-out,
+    hop 3.6s var(--rest) ease-in-out infinite;
+}
+
+.fool-annoyed {
+  animation:
+    hat-hit 0.3s 0.55s ease-out,
+    jerk 3.4s var(--rest) linear infinite;
+}
+
+.fool-shocked {
+  animation:
+    hat-hit 0.3s 0.55s ease-out,
+    tremble 3s var(--rest) linear infinite;
+}
+
+.hat {
+  animation: hat 3.6s var(--rest) ease-in-out infinite;
+}
+
+.mouth-sad {
+  animation: mouth-sad 3.6s ease-in-out infinite;
+}
+
+.mouth-wave {
+  animation: mouth-wave 1.3s linear infinite;
+}
+
+.mouth-open {
+  animation: mouth-open 3s ease-in-out infinite;
+}
+
+.brow-left {
+  animation: brow-left 2.8s ease-in-out infinite;
+}
+
+.brow-right {
+  animation: brow-right 2.8s ease-in-out infinite;
+}
+
+.pupils {
+  animation: pupils 4s ease-in-out infinite;
+}
+
+.lone-hat {
+  animation: hop 3.6s ease-in-out infinite;
+}
+
+.sway {
+  animation: sway 4s ease-in-out infinite;
+}
+
+@keyframes hat-drop {
+  0% {
+    translate: 60px -520px;
+    rotate: 28deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  28% {
+    translate: 0 0;
+    rotate: -5deg;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  46% {
+    translate: 0 -64px;
+    rotate: 7deg;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  64% {
+    translate: 0 0;
+    rotate: -2deg;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  75% {
+    translate: 0 -20px;
+    rotate: 2deg;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  86%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes hat-hit {
+  35% {
+    scale: 1.07 0.92;
+  }
+}
+
+@keyframes fan-card {
+  from {
+    opacity: 0;
+    translate: 60px 0;
+    rotate: 12deg;
+  }
+}
+
+@keyframes blink {
+  0%,
+  44%,
+  50%,
+  93%,
+  100% {
+    scale: 1 1;
+  }
+  47%,
+  96% {
+    scale: 1.1 0.18;
+  }
+}
+
+@keyframes hop {
+  0%,
+  58%,
+  88%,
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+  62% {
+    translate: 0 0;
+    scale: 1.05 0.95;
+  }
+  68% {
+    translate: 0 -10px;
+    scale: 0.98 1.03;
+  }
+  74% {
+    translate: 0 0;
+    scale: 1.04 0.96;
+  }
+  80% {
+    translate: 0 -4px;
+    scale: 1 1;
+  }
+}
+
+@keyframes jerk {
+  0%,
+  68%,
+  86%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  71% {
+    translate: -5px 0;
+    rotate: -1.5deg;
+  }
+  74% {
+    translate: 5px 0;
+    rotate: 1.5deg;
+  }
+  77% {
+    translate: -4px 0;
+    rotate: -1deg;
+  }
+  81% {
+    translate: 3px 0;
+    rotate: 0.6deg;
+  }
+}
+
+@keyframes tremble {
+  0%,
+  40%,
+  64%,
+  100% {
+    translate: 0 0;
+  }
+  43%,
+  49%,
+  55%,
+  61% {
+    translate: -2.5px 0;
+  }
+  46%,
+  52%,
+  58% {
+    translate: 2.5px 0;
+  }
+}
+
+@keyframes hat {
+  0%,
+  60%,
+  96%,
+  100% {
+    rotate: 0deg;
+  }
+  68% {
+    rotate: -3deg;
+  }
+  76% {
+    rotate: 3deg;
+  }
+  84% {
+    rotate: -1.5deg;
+  }
+  90% {
+    rotate: 0.8deg;
+  }
+}
+
+@keyframes mouth-sad {
+  0%,
+  30%,
+  100% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+  50% {
+    scale: 0.8 1.15;
+    translate: 0 2px;
+  }
+  70% {
+    scale: 1.06 0.9;
+    translate: 0 0;
+  }
+}
+
+@keyframes mouth-wave {
+  to {
+    translate: -38px 0;
+  }
+}
+
+@keyframes mouth-open {
+  0%,
+  38%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.2 1.25;
+  }
+  62% {
+    scale: 0.7 0.6;
+  }
+  80% {
+    scale: 0.85 0.8;
+  }
+}
+
+@keyframes brow-left {
+  0%,
+  42%,
+  92%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  56%,
+  80% {
+    translate: 0 -9px;
+    rotate: -20deg;
+  }
+}
+
+@keyframes brow-right {
+  0%,
+  42%,
+  92%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  56%,
+  80% {
+    translate: 0 -9px;
+    rotate: 20deg;
+  }
+}
+
+@keyframes pupils {
+  0%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  28%,
+  44% {
+    translate: -7px 0;
+  }
+  54%,
+  72% {
+    translate: 7px 0;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+  }
+
+  .screen,
+  .refusal,
+  .end-art * {
+    animation: none !important;
+  }
+
+  .time-line div,
+  .time-left {
+    animation-timing-function: steps(10);
+  }
+}

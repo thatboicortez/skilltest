@@ -1,0 +1,141 @@
+/** Where everything is on the game screen. Pure numbers, so it can be tested for every phone. */
+
+export const CARD_W = 88;
+export const CARD_H = 124;
+
+/** Centre of a card, its size compared with CARD_W, and the turn in degrees. */
+export interface Place {
+  x: number;
+  y: number;
+  scale: number;
+  rotate: number;
+}
+
+export interface Layout {
+  seat: { size: number; top: number; centers: number[] };
+  table: { x: number; y: number; w: number; h: number };
+  stock: { x: number; y: number; scale: number };
+  /** Centre of the deck: cards come from here. */
+  deck: Place;
+  /** Pairs of the card and the card that beats it. */
+  pairs: { attack: Place; defense: Place }[];
+  hand: Place[];
+  handTop: number;
+  barTop: number;
+  buttonsTop: number;
+}
+
+const SIDE = 16;
+const BUTTON = 54;
+const RATIO = CARD_H / CARD_W;
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+export function layoutFor(
+  size: { w: number; h: number },
+  counts: { opponents: number; hand: number; pairs: number },
+): Layout {
+  const { w, h } = size;
+  const face = clamp(Math.round(h * 0.066), 42, counts.opponents > 3 ? 48 : 54);
+  const seatTop = h < 700 ? 58 : 66;
+  const tableTop = seatTop + face + 52;
+
+  const buttonsTop = h - 16 - BUTTON;
+  const barTop = buttonsTop - 16;
+  // The hand always has the same height, so the table does not jump when cards are taken.
+  const handCard = clamp(Math.round(h * 0.112), 68, CARD_W);
+  const handHeight = Math.round(handCard * 2.04);
+  const handTop = barTop - 6 - handHeight;
+
+  const table = { x: SIDE, y: tableTop, w: w - 2 * SIDE, h: handTop - 10 - tableTop };
+  const stockScale = clamp((table.h - 90) / 190, 0.6, 1);
+  const stock = { x: table.x + 20, y: table.y + Math.round(16 * stockScale), scale: stockScale };
+  const stockHeight = Math.round(96 * stockScale);
+
+  return {
+    seat: {
+      size: face,
+      top: seatTop,
+      centers: Array.from(
+        { length: counts.opponents },
+        (_, i) => 12 + ((w - 24) * (i + 0.5)) / counts.opponents,
+      ),
+    },
+    table,
+    stock,
+    deck: {
+      x: stock.x + 25 * stockScale,
+      y: stock.y + 35 * stockScale,
+      scale: (50 / CARD_W) * stockScale,
+      rotate: 0,
+    },
+    pairs: placePairs(
+      { x: table.x, y: table.y + stockHeight, w: table.w, h: table.h - stockHeight - 10 },
+      counts.pairs,
+    ),
+    hand: placeHand({ x: SIDE, y: handTop, w: w - 2 * SIDE, h: handHeight }, handCard, counts.hand),
+    handTop,
+    barTop,
+    buttonsTop,
+  };
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function placePairs(box: Box, count: number): Layout['pairs'] {
+  const two = count > 3;
+  const columns = two ? 3 : Math.max(1, count);
+  const rows = two ? 2 : 1;
+  // Shift of the upper card, so that both ranks and suits are seen.
+  const dx = two ? 0.56 : 0.38;
+  const dy = two ? 0.2 : 0.3;
+  const step = two ? 1.78 : 1.5;
+  const fitHeight = (box.h / rows - 4) / (RATIO + dy + 0.03);
+  const fitWidth = (box.w - 24) / ((columns - 1) * step + 1 + dx + 0.06);
+  const width = Math.min(two ? 62 : 78, fitHeight, fitWidth);
+  const scale = width / CARD_W;
+  const pairWidth = width * (1 + dx);
+  const pairHeight = width * (RATIO + dy);
+  const left = box.x + (box.w - (width * step * (columns - 1) + pairWidth)) / 2;
+  const rowHeight = Math.min(box.h / rows, pairHeight + 12);
+  const top = box.y + (box.h - rowHeight * rows) / 2 + (rowHeight - pairHeight) / 2;
+  return Array.from({ length: count }, (_, i) => {
+    const x = left + (i % columns) * width * step + width / 2;
+    const y = top + Math.floor(i / columns) * rowHeight + (width * RATIO) / 2;
+    return {
+      attack: { x, y, scale, rotate: 0 },
+      defense: { x: x + width * dx, y: y + width * dy, scale, rotate: 4 },
+    };
+  });
+}
+
+/** One row is a fan. Eight and more cards make two rows, seventeen and more make three. */
+function placeHand(box: Box, cardWidth: number, count: number): Place[] {
+  const rows = count <= 7 ? 1 : count <= 16 ? 2 : 3;
+  const perRow = Math.ceil(count / rows);
+  const width = cardWidth * (rows === 1 ? 1 : rows === 2 ? 0.86 : 0.66);
+  const height = width * RATIO;
+  const raised = 14;
+  const rowStep = rows === 1 ? 0 : (box.h - raised - height) / (rows - 1);
+  return Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / perRow);
+    const column = i % perRow;
+    const inRow = rows === 1 ? count : perRow;
+    const gap = Math.min(width, (box.w - width) / Math.max(1, inRow - 1));
+    const start = rows === 1 ? box.x + (box.w - width - gap * (count - 1)) / 2 : box.x;
+    const turn = rows === 1 && count > 1 ? (column / (count - 1)) * 2 - 1 : 0;
+    const top = rows === 1 ? (box.h - height) / 2 + 6 + turn * turn * 7 : raised + row * rowStep;
+    return {
+      x: start + column * gap + width / 2,
+      y: box.y + top + height / 2,
+      scale: width / CARD_W,
+      rotate: turn * 5,
+    };
+  });
+}
