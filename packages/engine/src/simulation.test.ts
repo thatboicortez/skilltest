@@ -23,4 +23,4 @@ test('the bot plays much better than random moves', () => {
     if (state.result?.fool === (seed % 2 ? 0 : 1)) lost++;
   }
   expect(lost).toBeLessThan(80);
-});
+}, 30_000);

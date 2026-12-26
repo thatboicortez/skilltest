@@ -22,11 +22,11 @@ export interface Layout {
   hand: Place[];
   handTop: number;
   barTop: number;
-  buttonsTop: number;
 }
 
 const SIDE = 16;
-const BUTTON = 54;
+/** The buttons sit on the lower edge of the table, half of them below it. */
+const HALF_BUTTON = 24;
 const RATIO = CARD_H / CARD_W;
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -41,14 +41,13 @@ export function layoutFor(
   const seatTop = h < 700 ? 58 : 66;
   const tableTop = seatTop + face + 52;
 
-  const buttonsTop = h - 16 - BUTTON;
-  const barTop = buttonsTop - 16;
+  const barTop = h - 20;
   // The hand always has the same height, so the table does not jump when cards are taken.
   const handCard = clamp(Math.round(h * 0.112), 68, CARD_W);
   const handHeight = Math.round(handCard * 2.04);
   const handTop = barTop - 6 - handHeight;
 
-  const table = { x: SIDE, y: tableTop, w: w - 2 * SIDE, h: handTop - 10 - tableTop };
+  const table = { x: SIDE, y: tableTop, w: w - 2 * SIDE, h: handTop - HALF_BUTTON - 4 - tableTop };
   const stockScale = clamp((table.h - 90) / 190, 0.6, 1);
   const stock = { x: table.x + 20, y: table.y + Math.round(16 * stockScale), scale: stockScale };
   const stockHeight = Math.round(96 * stockScale);
@@ -71,13 +70,17 @@ export function layoutFor(
       rotate: 0,
     },
     pairs: placePairs(
-      { x: table.x, y: table.y + stockHeight, w: table.w, h: table.h - stockHeight - 10 },
+      {
+        x: table.x,
+        y: table.y + stockHeight,
+        w: table.w,
+        h: table.h - stockHeight - HALF_BUTTON - 6,
+      },
       counts.pairs,
     ),
     hand: placeHand({ x: SIDE, y: handTop, w: w - 2 * SIDE, h: handHeight }, handCard, counts.hand),
     handTop,
     barTop,
-    buttonsTop,
   };
 }
 
@@ -98,7 +101,7 @@ function placePairs(box: Box, count: number): Layout['pairs'] {
   const step = two ? 1.78 : 1.5;
   const fitHeight = (box.h / rows - 4) / (RATIO + dy + 0.03);
   const fitWidth = (box.w - 24) / ((columns - 1) * step + 1 + dx + 0.06);
-  const width = Math.min(two ? 62 : 78, fitHeight, fitWidth);
+  const width = Math.min(two ? 70 : 86, fitHeight, fitWidth);
   const scale = width / CARD_W;
   const pairWidth = width * (1 + dx);
   const pairHeight = width * (RATIO + dy);

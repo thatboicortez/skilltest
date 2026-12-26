@@ -1,17 +1,20 @@
-import { rankOf, suitOf, type Card, type Rank, type Suit } from '@durak/engine';
+import { rankOf, suitOf, type Card, type Mode, type Rank, type Suit } from '@durak/engine';
+import type { BackKind } from '../data/backs.ts';
+import type { GameId } from '../data/games.ts';
+import type { FaceColor, FaceKind } from '../data/people.ts';
 import type { Refusal } from '../game/controls.ts';
 
-/** Nominative, accusative, instrumental. */
-const RANK: Record<Rank, [string, string, string]> = {
-  '6': ['шестёрка', 'шестёрку', 'шестёркой'],
-  '7': ['семёрка', 'семёрку', 'семёркой'],
-  '8': ['восьмёрка', 'восьмёрку', 'восьмёркой'],
-  '9': ['девятка', 'девятку', 'девяткой'],
-  '10': ['десятка', 'десятку', 'десяткой'],
-  J: ['валет', 'валета', 'валетом'],
-  Q: ['дама', 'даму', 'дамой'],
-  K: ['король', 'короля', 'королём'],
-  A: ['туз', 'туза', 'тузом'],
+/** Nominative, accusative. */
+const RANK: Record<Rank, [string, string]> = {
+  '6': ['шестёрка', 'шестёрку'],
+  '7': ['семёрка', 'семёрку'],
+  '8': ['восьмёрка', 'восьмёрку'],
+  '9': ['девятка', 'девятку'],
+  '10': ['десятка', 'десятку'],
+  J: ['валет', 'валета'],
+  Q: ['дама', 'даму'],
+  K: ['король', 'короля'],
+  A: ['туз', 'туза'],
 };
 const SUIT_OF: Record<Suit, string> = { s: 'пик', h: 'червей', c: 'треф', d: 'бубен' };
 const SUIT: Record<Suit, string> = { s: 'пики', h: 'червы', c: 'трефы', d: 'бубны' };
@@ -52,11 +55,145 @@ function refusal({ reason, card, against }: Refusal): string {
   }
 }
 
+const GAMES: Record<GameId, string> = {
+  durak: 'Дурак',
+  oneHundredOne: 'Сто одно',
+  doubt: 'Верю - не верю',
+  goat: 'Козёл',
+  poker: 'Покер',
+  blackjack: 'Блэкджек',
+  nine: 'Девятка',
+  thousand: 'Тысяча',
+};
+
+const BACKS: Record<BackKind, string> = {
+  rhombus: 'Ромб',
+  hats: 'Колпаки',
+  suits: 'Масти',
+  collar: 'Воротник',
+  black: 'Чёрная',
+  stripes: 'Линии',
+  line: 'Контур',
+  spiral: 'Гипноз',
+  harlequin: 'Арлекин',
+};
+
+const FACES: Record<FaceKind, string> = {
+  cap: 'Кепка',
+  glasses: 'Очки',
+  angry: 'Хмурое',
+  wink: 'Подмигивает',
+  sleepy: 'Сонное',
+  shock: 'Удивлённое',
+  stache: 'Усы',
+  fringe: 'Чёлка',
+};
+
+const COLORS: Record<FaceColor, string> = {
+  yellow: 'Жёлтый',
+  blue: 'Голубой',
+  bone: 'Белый',
+  mint: 'Зелёный',
+  pink: 'Розовый',
+  lilac: 'Сиреневый',
+};
+
+/** What a button that does not work yet says. */
+const LATER = {
+  online: 'Игра со случайными соперниками появится позже.',
+  invite: 'Приглашения по ссылке появятся позже. Пока за столом играют боты.',
+  friends: 'Игра с друзьями появится позже. Включи «Заполнить места ботами», чтобы начать.',
+  share: 'Поделиться результатом можно будет позже.',
+  buy: 'Покупки появятся в приложении.',
+  sound: 'Звук появится позже.',
+  vibration: 'Вибрация появится позже.',
+  invitations: 'Приглашения появятся позже.',
+  language: 'Другие языки появятся позже.',
+  account: 'Вход в аккаунт появится позже.',
+};
+export type Later = keyof typeof LATER;
+
 export const ru = {
+  tabs: { games: 'Игры', companies: 'Компании', profile: 'Профиль' },
+  tabsName: 'Главное меню',
+  notYet: 'Пока недоступно',
+  later: LATER,
+  gameLater: (id: GameId) => `Игра «${GAMES[id]}» появится позже.`,
+  understood: 'Понятно',
+
+  gameNames: GAMES,
+  soon: 'Скоро',
+  play: 'Играть',
+  otherGames: 'Другие игры',
+  allGames: 'Все игры',
+  createTable: 'Создать стол',
+  playOnline: 'Играть онлайн',
+  atTable: (count: number, all: number) => `За столом ${count} из ${all}`,
+  enter: 'Войти',
+
+  companies: 'Компании',
+  createCompany: 'Создать компанию',
+  join: 'Присоединиться',
+  durakMode: (mode: Mode) => `Дурак, ${mode === 'transfer' ? 'переводной' : 'подкидной'}`,
+  lastGame: (when: string) => `Дурак, последняя игра ${when}`,
+  today: 'сегодня',
+  gamesPlayed: (n: number) => `Сыграно ${plural(n, 'партия', 'партии', 'партий')}`,
+  inviteToCompany: 'Пригласить в компанию',
+  alreadyWaiting: (names: readonly string[]) => `${names.join(' и ')} уже за столом`,
+  waitingFor: 'Ожидают 4 минуты',
+
+  newTable: 'Новый стол: Дурак',
+  tableName: 'Название стола',
+  tableNameDefault: 'Новый стол',
+  fillWithBots: 'Заполнить места ботами',
+  fillWithBotsAbout: 'Бот уступит место, когда придёт игрок',
+  lobbyMode: (mode: Mode, players: number) =>
+    `${mode === 'transfer' ? 'Переводной' : 'Подкидной'}, 36 карт, ${plural(players, 'игрок', 'игрока', 'игроков')}`,
+  seatTaken: 'за столом',
+  seatMine: 'создатель',
+  seatFree: 'Свободно',
+  seatBot: 'займёт бот',
+  seatWaits: 'ждёт игрока',
+  waitingPlayers: 'Ожидание игроков',
+  sendToFriends: 'Отправь ссылку друзьям. Для игры нужно приложение.',
+  exampleTable: 'Это пример компании: за друзей пока играют боты.',
+  sendLink: 'Отправить ссылку',
+  copyLink: 'Скопировать ссылку',
+
+  profile: 'Профиль',
+  defaultName: 'Игрок',
+  editProfile: 'Изменить имя и аватар',
+  cardBacks: 'Рубашки карт',
+  sound: 'Звук',
+  vibration: 'Вибрация',
+  invitations: 'Приглашения в игру',
+  language: 'Язык',
+  russian: 'Русский',
+  email: 'Почта',
+  noEmail: 'Не указана',
+  signOut: 'Выйти',
+  deleteAccount: 'Удалить аккаунт',
+  enterName: 'Введи имя профиля',
+  profileName: 'Имя профиля',
+  color: 'Цвет',
+  colorNames: COLORS,
+  face: 'Лицо',
+  faceNames: FACES,
+  save: 'Сохранить',
+
+  backNames: BACKS,
+  onTable: 'Сейчас на столе',
+  freeBacks: 'Бесплатные',
+  paidBacks: 'Особые',
+  price: '$0.99',
+  restore: 'Восстановить покупки',
+  buyFor: 'Купить за $0.99',
+  paidAbout: 'Особая рубашка. Покупается один раз и остаётся у тебя навсегда.',
+
   /** Brand slogan, the same in every language. */
   slogan: 'Someone has to lose',
   durak: 'Дурак',
-  cardGame: 'Карточная игра',
+  gameAbout: ['Карточная игра', 'с друзьями и онлайн'],
   playWithBot: 'Играть с ботом',
   back: 'Назад',
 
@@ -89,22 +226,10 @@ export const ru = {
   yourTime: 'Твоё время',
   cardName: (card: Card) => capital(cardName(card)),
 
-  attackWith: (cards: readonly Card[]) => {
-    const [first] = cards;
-    if (!first) return 'Походить';
-    return cards.length === 1
-      ? `Походить ${RANK[rankOf(first)][2]}`
-      : `Походить: ${cardCount(cards.length)}`;
-  },
-  throwIn: (card: Card) => `Подкинуть ${RANK[rankOf(card)][1]}`,
-  beatWith: (card: Card) => `Отбить ${RANK[rankOf(card)][2]}`,
-  beat: 'Отбить',
-  transfer: 'Перевести',
   take: 'Взять',
   pass: 'Бито',
-  chooseCard: 'Выбери карту',
-  othersThrow: 'Соперники подкидывают',
-  wait: 'Ожидание хода',
+  transfer: 'Перевести',
+  dragHint: 'Перетащи карту на стол',
   skip: 'Пропустить до конца',
   refusal,
 
@@ -131,5 +256,6 @@ export const ru = {
   fool: 'Дурак',
   rematch: 'Реванш',
   home: 'На главную',
+  share: 'Поделиться результатом',
   foolPicture: 'Карты проигравшего, на первой шутовской колпак',
 };

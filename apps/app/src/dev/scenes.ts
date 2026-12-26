@@ -1,6 +1,6 @@
 import { viewFor, type GameState } from '@durak/engine';
 import { play, setup, take } from '@durak/engine/testing/helpers';
-import { show, useApp } from '../store.ts';
+import { seatsFor, show, useApp } from '../store.ts';
 
 /** Rare moments of a game, for looking at the design: /?scene=six */
 const defend = {
@@ -37,6 +37,15 @@ const SCENES: Record<string, () => GameState> = {
       table: '7h',
       mode: 'transfer',
     }),
+  twoattacks: () =>
+    setup({
+      hands: ['Ad 8h 9c', 'Kc 6d'],
+      deck: '9d',
+      attacker: 1,
+      defender: 0,
+      table: '7h 7c',
+      limit: 3,
+    }),
   six: () =>
     setup({
       hands: ['7s 10s Js Qs Ks 7h Jh Kh 7d Qd 8c 9c Ac', '6c 7c', 'Ah', 'As Ad', '9s', 'Kd'],
@@ -70,10 +79,17 @@ export function openScene(name: string): void {
   const state = SCENES[name]?.();
   if (!state) return;
   const view = viewFor(state, 0);
+  const seats = seatsFor(state.config.players);
   useApp.setState({
     config: state.config,
     screen: state.result ? 'end' : 'game',
-    scores: state.hands.map((_, seat) => ({ games: 9, wins: (seat * 2 + 1) % 5, fools: seat % 3 })),
+    table: {
+      company: null,
+      seats,
+      scores: Object.fromEntries(
+        seats.map(({ id }, seat) => [id, { games: 9, wins: (seat * 2 + 1) % 5, fools: seat % 3 }]),
+      ),
+    },
   });
   const clock = { id: 1, total: 30_000, left: 18_000, running: false };
   show({ view, clock, leaving: null, outcome: null, drawn: [], hold: 0 });

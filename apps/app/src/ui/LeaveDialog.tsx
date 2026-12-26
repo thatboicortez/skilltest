@@ -26,7 +26,7 @@ export function LeaveDialog({ open, onStay }: { open: boolean; onStay: () => voi
         <button type="button" className="button flame" onClick={onStay}>
           {ru.stay}
         </button>
-        <button type="button" className="button control" onClick={actions.home}>
+        <button type="button" className="button control" onClick={() => actions.tab('games')}>
           {ru.leave}
         </button>
       </div>

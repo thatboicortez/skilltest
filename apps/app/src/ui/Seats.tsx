@@ -2,7 +2,8 @@ import type { PlayerView } from '@durak/engine';
 import type { Layout } from '../game/layout.ts';
 import type { Clock } from '../game/localTable.ts';
 import { ru } from '../locales/ru.ts';
-import { Face } from './art.tsx';
+import { useApp } from '../store.ts';
+import { Face } from './faces.tsx';
 import { nameOf } from './names.ts';
 import { TimeRing } from './Time.tsx';
 
@@ -14,8 +15,10 @@ interface Props {
 
 export function Seats({ view, clock, seat }: Props) {
   const { players } = view.config;
+  const people = useApp((state) => state.table.seats);
   return seat.centers.map((center, i) => {
     const player = (view.me + i + 1) % players;
+    const person = people[player];
     const count = view.handCounts[player] ?? 0;
     const defends = view.defender === player && !view.result;
     const taking = defends && view.taking;
@@ -27,7 +30,7 @@ export function Seats({ view, clock, seat }: Props) {
         style={{ left: center, top: seat.top }}
       >
         <div className="seat-face" style={{ width: seat.size, height: seat.size }}>
-          <Face bot size={seat.size} />
+          {person && <Face person={person} size={seat.size} />}
           {clock && view.waiting.includes(player) && <TimeRing clock={clock} size={seat.size} />}
           {defends && (
             <span className="shield" role="img" aria-label={ru.defends}>
@@ -37,7 +40,7 @@ export function Seats({ view, clock, seat }: Props) {
             </span>
           )}
         </div>
-        <strong>{nameOf(player, players)}</strong>
+        <strong>{nameOf(person)}</strong>
         <span className={taking ? 'hot' : ''}>
           {taking ? ru.taking : out ? ru.noCards : ru.cards(count)}
         </span>

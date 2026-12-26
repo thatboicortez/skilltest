@@ -1,16 +1,19 @@
 import { byCost, SUITS, suitOf, type Card, type PlayerView } from '@durak/engine';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import { useRef, useState, type RefObject } from 'react';
-import { canPlayCard, defenseOf, movesWith } from '../game/controls.ts';
+import { canTransfer, isRefusal, moveFor, type Near } from '../game/controls.ts';
 import { CARD_H, CARD_W, type Layout, type Place } from '../game/layout.ts';
 import { ru } from '../locales/ru.ts';
 import { actions, ME, useApp } from '../store.ts';
-import { CardBack, CardFace, Face } from './art.tsx';
+import { CardFace } from './art.tsx';
+import { CardBack } from './CardBack.tsx';
 
 const FLY = { duration: 0.22, ease: [0.22, 0.8, 0.3, 1] } as const;
 const STAGGER = 0.04;
 /** A finger that moved less than this wanted to tap. */
 const TAP = 10;
+/** The finger is on a card or on the place next to it. */
+const TOUCH = 62;
 
 const toStyle = ({ x, y, scale, rotate }: Place) => ({
   x: x - CARD_W / 2,
@@ -39,7 +42,9 @@ interface Props {
 }
 
 export function Cards({ view, layout, board }: Props) {
-  const { selected, target, leaving, fresh, flights } = useApp();
+  const { leaving, fresh, flights } = useApp();
+  /** The place where the card in the air will go. */
+  const [aim, setAim] = useState<string | null>(null);
   const seatPlace = (player: number): Place => {
     const { centers, top, size } = layout.seat;
     const index = (player - view.me + view.config.players) % view.config.players;
@@ -87,63 +92,93 @@ export function Cards({ view, layout, board }: Props) {
   hand.forEach((card, i) => {
     const place = layout.hand[i];
     if (!place) return;
-    const raised = selected.includes(card);
     items.push({
       card,
-      place: raised ? { ...place, y: place.y - 14, rotate: 0 } : place,
+      place,
       z: 100 + i,
       from: layout.deck,
       where: 'hand',
     });
   });
 
-  // With one open card there is nothing to choose, the slot only shows where the card will go.
-  const defense = defenseOf(movesWith(view, selected), target);
-  const mustBeat = view.defender === ME && !view.taking;
-  const aimed =
-    (defense?.type === 'defend' && defense.against) ||
-    target ||
-    view.table.find((pair) => !pair.defense)?.attack;
-  const slot =
-    view.table.length === 0
-      ? canPlayCard(view) && layout.pairs[0]?.attack
-      : mustBeat && layout.pairs[view.table.findIndex(({ attack }) => attack === aimed)]?.defense;
+  // Places for my card: next to every attack that is not beaten, and one more for a transfer.
+  const mustBeat = view.defender === ME && !view.taking && view.legal.length > 0;
+  const slots: { key: string; place: Place; target?: Near['target'] }[] = [];
+  const first = layout.pairs[0]?.attack;
+  if (view.table.length === 0 && view.legal.length > 0 && first) {
+    slots.push({ key: 'attack', place: first });
+  }
+  if (mustBeat) {
+    view.table.forEach(({ attack, defense }, i) => {
+      const place = layout.pairs[i]?.defense;
+      if (!defense && place) slots.push({ key: attack, place, target: { attack } });
+    });
+  }
+  const last = layout.pairs[view.table.length]?.attack;
+  if (canTransfer(view) && last) {
+    slots.push({ key: 'transfer', place: last, target: 'transfer' });
+  }
 
-  const drop = (card: Card, info: PanInfo) => {
+  /** What is under the finger, the closest first. null is not over the table. */
+  const nearest = (info: PanInfo): Near[] | null => {
     const box = board.current?.getBoundingClientRect();
-    if (!box) return;
+    if (!box) return null;
     const x = info.point.x - window.scrollX - box.left;
     const y = info.point.y - window.scrollY - box.top;
-    if (y > layout.handTop) return;
-    const near = view.table
-      .map(({ attack, defense: beaten }, i) => {
-        const place = layout.pairs[i]?.attack;
-        if (beaten || !place) return { attack, distance: Infinity };
-        return { attack, distance: Math.hypot(place.x - x, place.y - y) };
-      })
-      .sort((a, b) => a.distance - b.distance)[0];
-    actions.drop(card, near && near.distance < 90 ? near.attack : null);
+    if (y > layout.handTop + 16) return null;
+    return slots
+      .flatMap(({ place, target }) =>
+        target ? [{ target, distance: Math.hypot(place.x - x, place.y - y) }] : [],
+      )
+      .sort((a, b) => a.distance - b.distance)
+      .map(({ target, distance }) => ({ target, touched: distance < TOUCH }));
+  };
+
+  const follow = (card: Card, info: PanInfo) => {
+    const near = nearest(info);
+    const move = near && moveFor(view, card, near);
+    setAim(
+      !move || isRefusal(move)
+        ? null
+        : move.type === 'defend'
+          ? move.against
+          : move.type === 'throw'
+            ? null
+            : move.type,
+    );
+  };
+  const drop = (card: Card, info: PanInfo) => {
+    setAim(null);
+    const near = nearest(info);
+    if (near) actions.drop(card, near);
   };
 
   return (
     <>
-      {slot && <span className="slot" style={place3d(slot)} />}
-      <TransferHint view={view} selected={selected} layout={layout} />
+      {slots.map(({ key, place }) => (
+        <span
+          key={key}
+          className={`slot ${aim === key ? 'slot-aimed' : ''}`}
+          style={place3d(place)}
+        >
+          {key === 'transfer' && (
+            <>
+              <svg aria-hidden="true" viewBox="0 0 40 34" className="mode-arrow">
+                <path d="M4 17h30M23 6l11 11-11 11" />
+              </svg>
+              {ru.transfer}
+            </>
+          )}
+        </span>
+      ))}
       <AnimatePresence custom={leaving.to === 'discard' ? away : from(leaving.player)}>
         {items.map((item) => (
           <TableCard
             key={item.card}
             item={item}
-            selected={selected.includes(item.card)}
             delay={Math.max(0, arriving.indexOf(item.card)) * STAGGER}
             compact={item.place.scale < 0.76}
-            onTap={
-              item.where === 'hand'
-                ? () => actions.tap(item.card)
-                : item.where === 'attack' && !item.covered && mustBeat
-                  ? () => actions.aim(item.card)
-                  : undefined
-            }
+            onFollow={(info) => follow(item.card, info)}
             onDrop={(info) => drop(item.card, info)}
           />
         ))}
@@ -185,18 +220,17 @@ function sortHand({ hand, trump }: PlayerView): Card[] {
 
 interface TableCardProps {
   item: Item;
-  selected: boolean;
   compact: boolean;
   delay: number;
-  onTap: (() => void) | undefined;
+  onFollow: (info: PanInfo) => void;
   onDrop: (info: PanInfo) => void;
 }
 
-function TableCard({ item, selected, compact, delay, onTap, onDrop }: TableCardProps) {
+function TableCard({ item, compact, delay, onFollow, onDrop }: TableCardProps) {
   const [dragged, setDragged] = useState(false);
   const moved = useRef(false);
   const { card, place, z, from, where, covered = false } = item;
-  const inHand = where === 'hand';
+  const face = <CardFace card={card} selected={dragged} dim={covered} compact={compact} />;
   return (
     <motion.div
       className={`place place-${where}`}
@@ -207,58 +241,42 @@ function TableCard({ item, selected, compact, delay, onTap, onDrop }: TableCardP
       variants={variants}
       transition={{ ...FLY, delay }}
     >
-      <motion.button
-        type="button"
-        className="card-button"
-        aria-label={ru.cardName(card)}
-        aria-pressed={inHand ? selected : undefined}
-        tabIndex={onTap ? 0 : -1}
-        drag={inHand}
-        dragSnapToOrigin
-        dragMomentum={false}
-        dragElastic={1}
-        dragTransition={{ bounceStiffness: 700, bounceDamping: 45 }}
-        onPointerDown={() => {
-          moved.current = false;
-        }}
-        onDrag={(_, { offset }) => {
-          if (moved.current || Math.hypot(offset.x, offset.y) < TAP) return;
-          moved.current = true;
-          setDragged(true);
-        }}
-        onDragEnd={(_, info) => {
-          setDragged(false);
-          if (moved.current) onDrop(info);
-        }}
-        onClick={() => {
-          if (!moved.current) onTap?.();
-        }}
-      >
-        <CardFace card={card} selected={selected} dim={covered} compact={compact} />
-      </motion.button>
+      {where === 'hand' ? (
+        <motion.button
+          type="button"
+          className="card-button"
+          aria-label={ru.cardName(card)}
+          drag
+          dragSnapToOrigin
+          dragMomentum={false}
+          dragElastic={1}
+          dragTransition={{ bounceStiffness: 700, bounceDamping: 45 }}
+          onPointerDown={() => {
+            moved.current = false;
+          }}
+          onDrag={(_, info) => {
+            if (!moved.current && Math.hypot(info.offset.x, info.offset.y) < TAP) return;
+            moved.current = true;
+            setDragged(true);
+            onFollow(info);
+          }}
+          onDragEnd={(_, info) => {
+            setDragged(false);
+            if (moved.current) onDrop(info);
+          }}
+          onClick={(event) => {
+            // Enter and Space play the card: a keyboard cannot drag.
+            if (event.detail === 0) actions.drop(card);
+            else if (!moved.current) actions.tap(card);
+          }}
+        >
+          {face}
+        </motion.button>
+      ) : (
+        <div role="img" aria-label={ru.cardName(card)}>
+          {face}
+        </div>
+      )}
     </motion.div>
-  );
-}
-
-/** Shows who gets the attack. With more cards on the table the button is enough. */
-function TransferHint({
-  view,
-  selected,
-  layout,
-}: {
-  view: PlayerView;
-  selected: readonly Card[];
-  layout: Layout;
-}) {
-  const place = layout.pairs[0]?.attack;
-  const can = movesWith(view, selected).some(({ type }) => type === 'transfer');
-  if (!can || !place || view.table.length !== 1 || layout.table.w < 320) return null;
-  return (
-    <span className="transfer-hint" style={{ left: place.x + 82, top: place.y - 18 }}>
-      <svg aria-hidden="true" viewBox="0 0 40 34" className="mode-arrow">
-        <path d="M4 17h30M23 6l11 11-11 11" />
-      </svg>
-      <Face bot size={40} />
-    </span>
   );
 }

@@ -1,24 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
+import { canTransfer } from '../game/controls.ts';
 import { layoutFor } from '../game/layout.ts';
 import { ru } from '../locales/ru.ts';
 import { actions, ME, useApp } from '../store.ts';
 import { BackIcon } from '../ui/art.tsx';
-import { BoutStatus } from '../ui/BoutStatus.tsx';
 import { Cards } from '../ui/Cards.tsx';
-import { Controls } from '../ui/Controls.tsx';
 import { LeaveDialog } from '../ui/LeaveDialog.tsx';
 import { Seats } from '../ui/Seats.tsx';
 import { Stock } from '../ui/Stock.tsx';
+import { TableEdge } from '../ui/TableEdge.tsx';
 import { TimeLine } from '../ui/Time.tsx';
 import { useSize } from '../ui/useSize.ts';
 
-const REFUSAL_TIME = 3_200;
+const HINT_TIME = 3_200;
 
 export function Game() {
   const board = useRef<HTMLDivElement>(null);
   const size = useSize(board);
   const frame = useApp((state) => state.frame);
   const refusal = useApp((state) => state.refusal);
+  const dragHint = useApp((state) => state.dragHint);
+  const company = useApp((state) => state.table.company);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -28,10 +30,10 @@ export function Game() {
   }, []);
 
   useEffect(() => {
-    if (!refusal) return;
-    const timer = setTimeout(actions.hideRefusal, REFUSAL_TIME);
+    if (!refusal && !dragHint) return;
+    const timer = setTimeout(actions.hideHint, HINT_TIME);
     return () => clearTimeout(timer);
-  }, [refusal]);
+  }, [refusal, dragHint]);
 
   const view = frame?.view;
   const layout =
@@ -40,7 +42,8 @@ export function Game() {
     layoutFor(size, {
       opponents: view.config.players - 1,
       hand: view.hand.length,
-      pairs: Math.max(1, view.table.length),
+      // One more place for a card that transfers the attack.
+      pairs: Math.max(1, view.table.length + Number(canTransfer(view))),
     });
 
   const askToLeave = () => {
@@ -60,7 +63,7 @@ export function Game() {
             <BackIcon />
           </button>
           <div>
-            <h1>{ru.newGame}</h1>
+            <h1>{company?.name ?? ru.newGame}</h1>
             {view && (
               <p>
                 {ru.modes[view.config.mode].name}, {ru.deckOf36}
@@ -83,21 +86,20 @@ export function Game() {
             <Stock view={view} place={layout.stock} />
             <Seats view={view} clock={frame.clock} seat={layout.seat} />
             <Cards view={view} layout={layout} board={board} />
-            <BoutStatus frame={frame} top={layout.table.y + layout.table.h} />
-            {refusal && (
+            <TableEdge frame={frame} top={layout.table.y + layout.table.h} />
+            {(refusal || dragHint) && (
               <p
-                key={refusal.id}
+                key={refusal?.id ?? dragHint}
                 role="status"
                 className="refusal"
-                style={{ bottom: `calc(100% - ${layout.handTop + 6}px)` }}
+                style={{ bottom: `calc(100% - ${layout.table.y + layout.table.h - 32}px)` }}
               >
-                {ru.refusal(refusal)}
+                {refusal ? ru.refusal(refusal) : ru.dragHint}
               </p>
             )}
             {frame.clock && view.waiting.includes(ME) && view.legal.length > 0 && (
               <TimeLine clock={frame.clock} top={layout.barTop} />
             )}
-            <Controls view={view} top={layout.buttonsTop} />
           </>
         )}
       </div>

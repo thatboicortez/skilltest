@@ -1,6 +1,9 @@
 import { rankOf, suitOf, type Card } from '@durak/engine';
+import { colorOf, isBot, type Person } from '../data/people.ts';
 import { ru } from '../locales/ru.ts';
-import { BotFeatures, COLOR, Hat, isRed, MyFeatures, SuitShape } from './art.tsx';
+import { Hat, isRed, SuitShape } from './art.tsx';
+import { COLOR } from './colors.ts';
+import { Features, SadFeatures } from './faces.tsx';
 
 type Mood = 'sad' | 'annoyed' | 'shocked';
 const moodOf = (cards: number): Mood => (cards === 1 ? 'sad' : cards < 5 ? 'annoyed' : 'shocked');
@@ -183,7 +186,27 @@ function SmallCard({ card, width }: { card: Card; width: number }) {
   );
 }
 
-export function FoolBot() {
+/** Somebody else is the fool: a bot or a friend. */
+export function FoolOther({ person }: { person: Person }) {
+  return isBot(person) ? <FoolBot /> : <FoolFriend person={person} />;
+}
+
+function FoolFriend({ person }: { person: Person }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 300 300" className="fool-art">
+      <g className="fool fool-sad">
+        <g transform="translate(48 88) scale(3.4)">
+          <SadFeatures face={person.face} />
+        </g>
+        <g transform="rotate(-5 150 138) translate(0 14)">
+          <FallingHat side={COLOR.flame} middle={COLOR.bone} band={COLOR.blue} />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function FoolBot() {
   return (
     <svg aria-hidden="true" viewBox="0 0 300 300" className="fool-art">
       <g className="fool fool-sad">
@@ -202,15 +225,17 @@ export function FoolBot() {
 }
 
 /** Two faces of the last players and the hat that nobody got. */
-export function DrawArt({ last }: { last: readonly { bot: boolean }[] }) {
+export function DrawArt({ last }: { last: readonly Person[] }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 390 260" className="fool-art">
-      {last.map(({ bot }, i) => (
+      {last.map((person, i) => (
         <g key={i} transform={`translate(${i ? 212 : 40} 14) rotate(${i ? 9 : -9} 69 97)`}>
           <g className={`sway ${i ? 'late' : ''}`}>
-            <rect width="138" height="195" rx="22" fill={bot ? COLOR.bot : COLOR.lilac} />
+            <rect width="138" height="195" rx="22" fill={colorOf(person)} />
             <g transform="translate(0 28) scale(2.3)">
-              <g className={`blink ${i ? 'late' : ''}`}>{bot ? <BotFeatures /> : <MyFeatures />}</g>
+              <g className={`blink ${i ? 'late' : ''}`}>
+                <Features face={person.face} />
+              </g>
             </g>
           </g>
         </g>

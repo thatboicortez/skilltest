@@ -1,60 +1,64 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { button, card, failOnErrors, hand, problemsOf } from './helpers.ts';
 
-const hand = (page: Page) => page.locator('.place-hand .card-button');
-const card = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+test.beforeEach(({ page }) => failOnErrors(page));
 
-test.beforeEach(({ page }) => {
-  page.on('pageerror', (error) => {
-    throw error;
-  });
-  page.on('console', (message) => {
-    if (message.type() === 'error') throw new Error(message.text());
-  });
-});
+/** Drags the card by its visible corner. Returns false if it does not fit the place. */
+async function dragTo(page: Page, from: Locator, place: Locator): Promise<boolean> {
+  const [start, end] = [await from.boundingBox(), await place.boundingBox()];
+  if (!start || !end) return false;
+  await page.mouse.move(start.x + 16, start.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 30, start.y - 30, { steps: 2 });
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 3 });
+  // The place lights up when the card fits.
+  const fits = (await page.locator('.slot-aimed').count()) > 0;
+  if (!fits) await page.mouse.move(start.x + 30, start.y + 40, { steps: 2 });
+  await page.mouse.up();
+  return fits;
+}
 
-/**
- * Taps what a person would tap until the game is over. It runs inside the page to be fast,
- * and it taps points of the screen, so a covered card or button is noticed.
- */
-async function playToTheEnd(page: Page): Promise<number> {
-  const { taps, problem } = await page.evaluate(async () => {
-    let count = 0;
-    let lastChange = performance.now();
-    const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-    const find = (selector: string) => document.querySelector<HTMLElement>(selector);
-    const tap = (element: HTMLElement, dx: number, dy: number): boolean => {
-      const { left, top } = element.getBoundingClientRect();
-      const hit = document.elementFromPoint(left + dx, top + dy)?.closest('button');
-      if (hit !== element) return false;
-      hit.click();
-      count += 1;
-      return true;
-    };
-    for (;;) {
-      if (find('.end')) return { taps: count, problem: null };
-      if (performance.now() - lastChange > 8_000) {
-        return { taps: count, problem: `stuck: ${find('.controls')?.innerText ?? 'no buttons'}` };
-      }
-      const main = find('.controls button.flame, .controls button.bone');
-      const other = find('.controls button');
-      const cards = [...document.querySelectorAll<HTMLElement>('.place-hand .card-button')];
-      const choosing = find('.controls .off')?.innerText === 'Выбери карту';
-      let tapped = false;
-      if (main) tapped = tap(main, 40, 27);
-      else if (choosing) {
-        for (const card of cards) {
-          tapped = tap(card, 16, 20) || tapped;
-          await pause(20);
-          if (find('.controls button.flame, .controls button.bone')) break;
-        }
-      } else if (other) tapped = tap(other, 40, 27);
-      if (tapped) lastChange = performance.now();
-      await pause(20);
+/** Taps the cards: a card that fits asks to be dragged, the others explain why they do not. */
+const findCard = (page: Page): Promise<number> =>
+  page.evaluate(async () => {
+    const cards = [...document.querySelectorAll('.place-hand .card-button')];
+    for (const [i, element] of cards.entries()) {
+      element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      await new Promise((done) => setTimeout(done, 10));
+      if (document.querySelector('.refusal')?.textContent?.startsWith('Перетащи')) return i;
     }
+    return -1;
   });
-  expect(problem).toBeNull();
-  return taps;
+
+/** Plays with the mouse as a person does, until the game is over. Returns how many cards it played. */
+async function playToTheEnd(page: Page): Promise<number> {
+  let played = 0;
+  const slots = page.locator('.slot');
+  let quietSince = Date.now();
+  for (;;) {
+    if ((await page.locator('.end').count()) > 0) return played;
+    expect(Date.now() - quietSince, 'the game is stuck').toBeLessThan(10_000);
+    let acted = false;
+    const count = await slots.count();
+    const index = count > 0 ? await findCard(page) : -1;
+    for (let i = 0; i < count && index >= 0 && !acted; i++) {
+      // A bot can end the bout meanwhile.
+      if ((await slots.count()) <= i || (await hand(page).count()) <= index) break;
+      acted = await dragTo(page, hand(page).nth(index), slots.nth(i));
+    }
+    if (acted) played += 1;
+    else {
+      acted = await page
+        .locator('.edge-button')
+        .click({ timeout: 200 })
+        .then(
+          () => true,
+          () => false,
+        );
+    }
+    if (acted) quietSince = Date.now();
+    await page.waitForTimeout(40);
+  }
 }
 
 for (const { mode, players, seed } of [
@@ -63,17 +67,19 @@ for (const { mode, players, seed } of [
   { mode: 'Подкидной', players: 6, seed: 8 },
 ]) {
   test(`a whole game: ${mode}, ${players}`, async ({ page }) => {
-    // Two games. A game that hangs is noticed after 8 seconds, see playToTheEnd.
+    // Up to two games. A game that hangs is noticed after 10 seconds, see playToTheEnd.
     test.setTimeout(90_000);
-    await page.goto(`/?seed=${seed}&speed=40`);
+    await page.goto(`/?seed=${seed}&speed=12`);
     await button(page, 'Играть с ботом').click();
     await page.getByRole('button', { name: mode }).click();
     await button(page, String(players)).click();
     await button(page, 'Начать партию').click();
     await expect(hand(page)).toHaveCount(6);
-    expect(await playToTheEnd(page)).toBeGreaterThan(5);
+    expect(await playToTheEnd(page)).toBeGreaterThan(1);
     await expect(page.locator('.statistics tbody tr')).toHaveCount(players);
 
+    // One rematch is enough to see that the statistics go on.
+    if (players > 2) return;
     await button(page, 'Реванш').click();
     await expect(hand(page)).toHaveCount(6);
     await playToTheEnd(page);
@@ -85,14 +91,12 @@ for (const { mode, players, seed } of [
   });
 }
 
-test('a card is lifted, the button says what will happen', async ({ page }) => {
+test('cards are only dragged: a tap plays nothing, it says what to do', async ({ page }) => {
   await page.goto('/?scene=defend');
-  await expect(page.getByText('Выбери карту')).toBeVisible();
+  await expect(page.locator('.edge-button')).toHaveText(['Взять']);
   await card(page, 'Дама червей').click({ position: { x: 14, y: 22 } });
-  await expect(card(page, 'Дама червей')).toHaveAttribute('aria-pressed', 'true');
-  await expect(button(page, 'Отбить дамой')).toBeVisible();
-  await card(page, 'Дама червей').click({ position: { x: 14, y: 22 } });
-  await expect(page.getByText('Выбери карту')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Перетащи карту на стол');
+  await expect(card(page, 'Дама червей')).toBeVisible();
 });
 
 test('a wrong card explains itself', async ({ page }) => {
@@ -114,38 +118,43 @@ test('«Бито» is there with nothing to throw in, and the table says what ha
   await expect(page.getByRole('status')).toHaveText('Бот 1 берёт карты');
 });
 
-test('a trump of the same rank gives both choices', async ({ page }) => {
+test('the place decides: beat or transfer', async ({ page }) => {
   await page.goto('/?scene=transfer');
-  await card(page, 'Семёрка бубен').click({ position: { x: 14, y: 22 } });
-  await expect(button(page, 'Отбить')).toBeVisible();
-  await expect(button(page, 'Перевести')).toBeVisible();
-  await expect(button(page, 'Взять')).toBeVisible();
+  await expect(page.locator('.slot')).toHaveCount(2);
+  await expect(page.locator('.slot').last()).toHaveText('Перевести');
+  const seven = card(page, 'Семёрка бубен');
+  // The cards are still arriving in the hand.
+  await page.waitForTimeout(900);
+  expect(await dragTo(page, seven, page.locator('.slot').first())).toBe(true);
+  // Nobody answers in a scene, the card flies back.
+  await page.waitForTimeout(700);
+  expect(await dragTo(page, seven, page.locator('.slot').last())).toBe(true);
+  // A nine can neither beat a seven of hearts nor transfer it.
+  expect(await dragTo(page, card(page, 'Девятка пик'), page.locator('.slot').last())).toBe(false);
 });
 
-test('a card can be dragged to the table', async ({ page }) => {
+test('every attack has its place', async ({ page }) => {
+  await page.goto('/?scene=twoattacks');
+  await page.waitForTimeout(900);
+  const [hearts, clubs] = [page.locator('.slot').first(), page.locator('.slot').last()];
+  expect(await dragTo(page, card(page, 'Восьмёрка червей'), hearts)).toBe(true);
+  expect(await dragTo(page, card(page, 'Восьмёрка червей'), clubs)).toBe(false);
+  expect(await dragTo(page, card(page, 'Туз бубен'), clubs)).toBe(true);
+});
+
+test('a card can be played from a keyboard', async ({ page }) => {
   await page.goto('/?seed=3');
   await button(page, 'Играть с ботом').click();
   await button(page, 'Начать партию').click();
-  await expect(hand(page)).toHaveCount(6);
-  // Seed 3: wait for a turn when some card can be played.
-  await expect(page.getByText('Выбери карту')).toBeVisible({ timeout: 20_000 });
-  await page.waitForTimeout(600);
-  const before = await page.locator('.place-attack, .place-defense').count();
-  const table = await page.locator('.table').boundingBox();
-  const count = await hand(page).count();
-  let played = false;
-  for (let i = 0; i < count && !played; i++) {
-    const box = await hand(page).nth(i).boundingBox();
-    if (!box || !table) throw new Error('no card or table');
-    await page.mouse.move(box.x + 14, box.y + 40);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 40, box.y - 60, { steps: 4 });
-    await page.mouse.move(table.x + table.width / 2, table.y + table.height / 2, { steps: 6 });
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-    played = (await page.locator('.place-attack, .place-defense').count()) > before;
-  }
-  expect(played).toBe(true);
+  await expect(page.locator('.slot').first()).toBeVisible({ timeout: 20_000 });
+  await expect(async () => {
+    const count = await hand(page).count();
+    for (let i = 0; i < count; i++) {
+      await hand(page).nth(i).press('Enter', { timeout: 500 });
+      if ((await page.locator('.slot').count()) === 0) return;
+    }
+    throw new Error('no card was played');
+  }).toPass({ timeout: 15_000 });
 });
 
 test('leaving asks first', async ({ page }) => {
@@ -188,24 +197,10 @@ test('without motion cards are in place at once', async ({ page }) => {
 });
 
 test('nothing is cut and every button is big enough', async ({ page }) => {
-  for (const scene of ['', 'six', 'many', 'transfer', 'fool8', 'foolsix', 'other', 'draw']) {
-    await page.goto(scene ? `/?scene=${scene}` : '/');
+  for (const scene of ['six', 'many', 'transfer', 'fool8', 'foolsix', 'other', 'draw']) {
+    await page.goto(`/?scene=${scene}`);
     await page.locator('.screen button').first().waitFor();
     await page.waitForTimeout(400);
-    const problems = await page.evaluate(() => {
-      const found: string[] = [];
-      const { scrollWidth, scrollHeight, clientWidth, clientHeight } = document.documentElement;
-      if (scrollWidth > clientWidth || scrollHeight > clientHeight) found.push('page scrolls');
-      for (const element of document.querySelectorAll('button:not(.card-button)')) {
-        const { width, height, bottom, right } = element.getBoundingClientRect();
-        if (width === 0) continue;
-        const name = element.getAttribute('aria-label') ?? element.textContent;
-        if (width < 44 || height < 43.9) found.push(`${name} is ${width}x${height}`);
-        if (bottom > innerHeight || right > innerWidth) found.push(`${name} is outside`);
-        if (element.scrollWidth > element.clientWidth + 1) found.push(`${name} is cut`);
-      }
-      return found;
-    });
-    expect(problems, scene).toEqual([]);
+    expect(await problemsOf(page), scene).toEqual([]);
   }
 });

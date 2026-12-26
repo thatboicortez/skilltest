@@ -1,7 +1,8 @@
 import { rankOf, suitOf, type PlayerView } from '@durak/engine';
 import type { Layout } from '../game/layout.ts';
 import { ru } from '../locales/ru.ts';
-import { CardBack, isRed, SuitIcon } from './art.tsx';
+import { isRed, SuitIcon } from './art.tsx';
+import { CardBack } from './CardBack.tsx';
 
 export function Stock({ view, place }: { view: PlayerView; place: Layout['stock'] }) {
   const { trump, trumpCard, deckCount } = view;
@@ -17,12 +18,8 @@ export function Stock({ view, place }: { view: PlayerView; place: Layout['stock'
               {rankOf(trumpCard)}
               <SuitIcon suit={suitOf(trumpCard)} />
             </span>
-            {deckCount > 2 && <span className="stock-under" />}
-            {deckCount > 1 && (
-              <span className="stock-back">
-                <CardBack />
-              </span>
-            )}
+            {deckCount > 2 && <CardBack className="stock-back stock-under" />}
+            {deckCount > 1 && <CardBack className="stock-back" />}
           </>
         ) : (
           <span className={`stock-suit ${trump === 'h' || trump === 'd' ? 'card-red' : ''}`}>
