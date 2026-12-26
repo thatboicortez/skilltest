@@ -171,6 +171,28 @@ test('leaving asks first', async ({ page }) => {
   await expect(button(page, 'Играть с ботом')).toBeVisible();
 });
 
+for (const way of ['the app is hidden', 'the window about leaving is open']) {
+  test(`time goes on while ${way}`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/?seed=3');
+    await button(page, 'Играть с ботом').click();
+    await button(page, 'Начать партию').click();
+    await expect(page.locator('.slot').first()).toBeVisible({ timeout: 20_000 });
+    await expect(hand(page)).toHaveCount(6);
+    if (way === 'the app is hidden') {
+      // Two minutes pass at once, as on a phone that was asleep.
+      await page.clock.fastForward(120_000);
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    } else {
+      await button(page, 'Выйти из партии').click();
+      await page.clock.fastForward(32_000);
+      await button(page, 'Продолжить игру').click();
+    }
+    // The game attacked with a card or took the cards for the player.
+    await expect(hand(page)).not.toHaveCount(6);
+  });
+}
+
 test('the choice is kept after a reload', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Играть с ботом').click();

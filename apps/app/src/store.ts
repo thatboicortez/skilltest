@@ -332,11 +332,8 @@ export const actions = {
   skipToEnd(): void {
     table?.finish();
   },
-  pause(): void {
-    table?.pause();
-  },
-  resume(): void {
-    table?.resume();
+  wake(): void {
+    table?.wake();
   },
 };
 

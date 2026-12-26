@@ -24,7 +24,9 @@ export function Game() {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    const onChange = () => (document.hidden ? actions.pause() : actions.resume());
+    const onChange = () => {
+      if (!document.hidden) actions.wake();
+    };
     document.addEventListener('visibilitychange', onChange);
     return () => document.removeEventListener('visibilitychange', onChange);
   }, []);
@@ -46,20 +48,16 @@ export function Game() {
       pairs: Math.max(1, view.table.length + Number(canTransfer(view))),
     });
 
-  const askToLeave = () => {
-    actions.pause();
-    setLeaving(true);
-  };
-  const stay = () => {
-    setLeaving(false);
-    if (!document.hidden) actions.resume();
-  };
-
   return (
     <main className="screen game">
       <div ref={board} className="board">
         <header className="top-bar">
-          <button type="button" className="round" aria-label={ru.leaveGame} onClick={askToLeave}>
+          <button
+            type="button"
+            className="round"
+            aria-label={ru.leaveGame}
+            onClick={() => setLeaving(true)}
+          >
             <BackIcon />
           </button>
           <div>
@@ -103,7 +101,7 @@ export function Game() {
           </>
         )}
       </div>
-      <LeaveDialog open={leaving} onStay={stay} />
+      <LeaveDialog open={leaving} onStay={() => setLeaving(false)} />
     </main>
   );
 }

@@ -60,7 +60,6 @@ export class LocalTable {
   #clock: Clock | null = null;
   #clockKey = '';
   #deadline = 0;
-  #paused = false;
   #closed = false;
 
   constructor({ config, random, onUpdate, previous, speed = 1 }: Options) {
@@ -96,26 +95,19 @@ export class LocalTable {
     this.#publish([{ type: 'over', result: this.#state.result }], 0);
   }
 
-  /** Nobody loses time while the app is hidden. */
-  pause(): void {
-    if (this.#paused || this.#closed) return;
-    this.#paused = true;
-    this.#stopTimers();
-    if (this.#clock) {
-      const left = Math.max(0, this.#deadline - Date.now());
-      this.#clock = { ...this.#clock, left: Math.min(left, this.#clock.total), running: false };
+  /**
+   * The app is open again. The time went on while it was hidden, but a phone stops the timers of
+   * a hidden page, so the clock of the device decides.
+   */
+  wake(): void {
+    if (this.#closed || !this.#clock) return;
+    const left = this.#deadline - Date.now();
+    if (left <= 0) {
+      this.#timeIsOver();
+      return;
     }
-    this.#send([]);
-  }
-
-  resume(): void {
-    if (!this.#paused || this.#closed) return;
-    this.#paused = false;
-    if (this.#clock) {
-      this.#clock = { ...this.#clock, running: true };
-      this.#startClock(this.#clock.left);
-    }
-    this.#planBot(0);
+    this.#clock = { ...this.#clock, left: Math.min(left, this.#clock.total) };
+    this.#startClock(left);
     this.#send([]);
   }
 
@@ -161,7 +153,6 @@ export class LocalTable {
 
   #planBot(delay: number): void {
     clearTimeout(this.#botTimer);
-    if (this.#paused) return;
     const move = this.#botMove();
     if (!move) return;
     const follows = move.action.type === 'pass' && this.#state.passed.includes(true);
@@ -183,8 +174,8 @@ export class LocalTable {
     if (key === this.#clockKey) return;
     this.#clockKey = key;
     const total = throwing ? THROW_TIME : MOVE_TIME;
-    this.#clock = { id: (this.#clock?.id ?? 0) + 1, total, left: total, running: !this.#paused };
-    if (!this.#paused) this.#startClock(total + delay);
+    this.#clock = { id: (this.#clock?.id ?? 0) + 1, total, left: total, running: true };
+    this.#startClock(total + delay);
   }
 
   #startClock(left: number): void {
@@ -194,11 +185,10 @@ export class LocalTable {
   }
 
   #timeIsOver(): void {
-    const { bout } = this.#state;
-    for (const player of waitingFor(this.#state)) {
-      if (this.#state.bout !== bout) return;
-      const action = timeoutAction(this.#state, player);
-      if (action) this.#act(player, action);
-    }
+    clearTimeout(this.#clockTimer);
+    // Bots always answer in time. They are late only when the phone stopped the whole page.
+    if (!waitingFor(this.#state).includes(ME)) return;
+    const action = timeoutAction(this.#state, ME);
+    if (action) this.#act(ME, action);
   }
 }

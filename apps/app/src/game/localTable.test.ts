@@ -89,25 +89,44 @@ describe('time', () => {
     expect(compared).toBeGreaterThan(0);
   });
 
-  test('it stops while the app is hidden', () => {
-    const { table, last, updates } = until(mustDefend, { players: 2 });
-    vi.advanceTimersByTime(10_000);
-    table.pause();
-    const left = last().clock?.left ?? 0;
-    expect(last().clock?.running).toBe(false);
-    expect(left).toBeGreaterThan(MOVE_TIME - 12_000);
-    expect(left).toBeLessThanOrEqual(MOVE_TIME - 10_000 + 1_500);
+  /** A phone stops all timers of a hidden page, only its clock goes on. */
+  const sleep = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+  test('it goes on while the app is hidden: back too late, the move is made', () => {
+    const { table, updates } = until(mustDefend, { players: 2 });
     const count = updates.length;
-    vi.advanceTimersByTime(600_000);
-    expect(updates).toHaveLength(count);
-    table.resume();
-    vi.advanceTimersByTime(left - 100);
-    expect(last().view.taking).toBe(false);
-    vi.advanceTimersByTime(200);
+    sleep(120_000);
+    table.wake();
     expect(updates.slice(count).flatMap(({ events }) => events)).toContainEqual({
       type: 'taking',
       player: ME,
     });
+  });
+
+  test('back in time: only the rest of the time is left', () => {
+    const { table, last } = until(mustDefend, { players: 2 });
+    sleep(10_000);
+    table.wake();
+    const left = last().clock?.left ?? 0;
+    expect(left).toBeGreaterThan(MOVE_TIME - 12_000);
+    expect(left).toBeLessThanOrEqual(MOVE_TIME - 10_000 + 1_500);
+    // Hiding the app again and again gives nothing.
+    sleep(10_000);
+    table.wake();
+    expect(last().clock?.left).toBe(left - 10_000);
+    expect(last().view.taking).toBe(false);
+    vi.advanceTimersByTime(left - 10_000);
+    expect(last().view.taking).toBe(true);
+  });
+
+  test('a bot is not late because the phone stopped the page', () => {
+    const { table, updates } = until(({ view }) => !view.waiting.includes(ME), { players: 2 });
+    const count = updates.length;
+    sleep(120_000);
+    table.wake();
+    expect(updates).toHaveLength(count);
+    vi.advanceTimersByTime(3_000);
+    expect(updates.length).toBeGreaterThan(count);
   });
 });
 
