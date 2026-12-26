@@ -40,7 +40,7 @@ interface Options {
 
 export const ME = 0;
 export const MOVE_TIME = 30_000;
-export const THROW_TIME = 8_000;
+export const THROW_TIME = 20_000;
 /** The screen needs this long to show the end of a bout. */
 export const BOUT_END = 1_700;
 const DEAL = 1_300;
