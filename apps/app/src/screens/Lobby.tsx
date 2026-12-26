@@ -65,7 +65,7 @@ export function Lobby() {
                   <PlusIcon />
                 </button>
               ) : (
-                <Face person={person} size="100%" />
+                <Face person={person} size="var(--face)" />
               )}
               <strong>{free ? ru.seatFree : nameOf(person)}</strong>
               <span>

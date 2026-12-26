@@ -44,17 +44,19 @@ export function Rules() {
       <div className="scroll padded rules">
         <TopBar title={ru.rules.title} />
         <p className="rules-intro">{ru.rules.intro}</p>
-        {ru.rules.sections.map(({ title, picture, lines }) => (
-          <section key={title}>
-            <h2>{title}</h2>
-            {picture && PICTURES[picture]}
-            <ul>
-              {lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <div className="rules-sections">
+          {ru.rules.sections.map(({ title, picture, lines }) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              {picture && PICTURES[picture]}
+              <ul>
+                {lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </main>
   );

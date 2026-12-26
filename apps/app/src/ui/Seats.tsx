@@ -30,7 +30,7 @@ export function Seats({ view, clock, seat }: Props) {
         style={{ left: center, top: seat.top }}
       >
         <div className="seat-face" style={{ width: seat.size, height: seat.size }}>
-          {person && <Face person={person} size={seat.size} />}
+          {person && <Face person={person} size="100%" />}
           {clock && view.waiting.includes(player) && <TimeRing clock={clock} size={seat.size} />}
           {defends && (
             <span className="shield" role="img" aria-label={ru.defends}>

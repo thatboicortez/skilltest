@@ -15,15 +15,19 @@ const TAP = 10;
 /** The finger is on a card or on the place next to it. */
 const TOUCH = 62;
 
-const toStyle = ({ x, y, scale, rotate }: Place) => ({
-  x: x - CARD_W / 2,
-  y: y - CARD_H / 2,
+const toStyle = ({ x, y, scale, rotate }: Place, unit: number) => ({
+  x: x - (CARD_W * unit) / 2,
+  y: y - (CARD_H * unit) / 2,
   scale,
   rotate,
 });
 
 const variants = {
-  leave: (to: Place) => ({ ...toStyle(to), opacity: 0, transition: { ...FLY, duration: 0.45 } }),
+  leave: ({ to, unit }: { to: Place; unit: number }) => ({
+    ...toStyle(to, unit),
+    opacity: 0,
+    transition: { ...FLY, duration: 0.45 },
+  }),
 };
 
 interface Item {
@@ -43,6 +47,7 @@ interface Props {
 
 export function Cards({ view, layout, board }: Props) {
   const { leaving, fresh, flights } = useApp();
+  const { unit } = layout;
   /** The place where the card in the air will go. */
   const [aim, setAim] = useState<string | null>(null);
   const seatPlace = (player: number): Place => {
@@ -52,13 +57,13 @@ export function Cards({ view, layout, board }: Props) {
   };
   const mine: Place = {
     x: layout.table.x + layout.table.w / 2,
-    y: layout.handTop + 80,
+    y: layout.handTop + 80 * unit,
     scale: 1,
     rotate: 0,
   };
   const away: Place = {
-    x: layout.table.x + layout.table.w + CARD_W,
-    y: layout.table.y + 60,
+    x: layout.table.x + layout.table.w + CARD_W * unit,
+    y: layout.table.y + 60 * unit,
     scale: 0.6,
     rotate: 40,
   };
@@ -125,13 +130,13 @@ export function Cards({ view, layout, board }: Props) {
     if (!box) return null;
     const x = info.point.x - window.scrollX - box.left;
     const y = info.point.y - window.scrollY - box.top;
-    if (y > layout.handTop + 16) return null;
+    if (y > layout.handTop + 16 * unit) return null;
     return slots
       .flatMap(({ place, target }) =>
         target ? [{ target, distance: Math.hypot(place.x - x, place.y - y) }] : [],
       )
       .sort((a, b) => a.distance - b.distance)
-      .map(({ target, distance }) => ({ target, touched: distance < TOUCH }));
+      .map(({ target, distance }) => ({ target, touched: distance < TOUCH * unit }));
   };
 
   const follow = (card: Card, info: PanInfo) => {
@@ -159,7 +164,7 @@ export function Cards({ view, layout, board }: Props) {
         <span
           key={key}
           className={`slot ${aim === key ? 'slot-aimed' : ''}`}
-          style={place3d(place)}
+          style={place3d(place, unit)}
         >
           {key === 'transfer' && (
             <>
@@ -171,11 +176,14 @@ export function Cards({ view, layout, board }: Props) {
           )}
         </span>
       ))}
-      <AnimatePresence custom={leaving.to === 'discard' ? away : from(leaving.player)}>
+      <AnimatePresence
+        custom={{ to: leaving.to === 'discard' ? away : from(leaving.player), unit }}
+      >
         {items.map((item) => (
           <TableCard
             key={item.card}
             item={item}
+            unit={unit}
             delay={Math.max(0, arriving.indexOf(item.card)) * STAGGER}
             compact={item.place.scale < 0.76}
             onFollow={(info) => follow(item.card, info)}
@@ -189,8 +197,8 @@ export function Cards({ view, layout, board }: Props) {
             <motion.div
               key={`${player}-${i}`}
               className="place flight"
-              initial={{ ...toStyle(layout.deck), opacity: 1 }}
-              animate={{ ...toStyle(seatPlace(player)), opacity: 0 }}
+              initial={{ ...toStyle(layout.deck, unit), opacity: 1 }}
+              animate={{ ...toStyle(seatPlace(player), unit), opacity: 0 }}
               transition={{
                 ...FLY,
                 delay: i * STAGGER * 2 + seat * STAGGER,
@@ -206,8 +214,8 @@ export function Cards({ view, layout, board }: Props) {
   );
 }
 
-const place3d = (place: Place) => {
-  const { x, y, scale, rotate } = toStyle(place);
+const place3d = (place: Place, unit: number) => {
+  const { x, y, scale, rotate } = toStyle(place, unit);
   return { transform: `translate(${x}px, ${y}px) rotate(${rotate}deg) scale(${scale})` };
 };
 
@@ -220,13 +228,14 @@ function sortHand({ hand, trump }: PlayerView): Card[] {
 
 interface TableCardProps {
   item: Item;
+  unit: number;
   compact: boolean;
   delay: number;
   onFollow: (info: PanInfo) => void;
   onDrop: (info: PanInfo) => void;
 }
 
-function TableCard({ item, compact, delay, onFollow, onDrop }: TableCardProps) {
+function TableCard({ item, unit, compact, delay, onFollow, onDrop }: TableCardProps) {
   const [dragged, setDragged] = useState(false);
   const moved = useRef(false);
   const { card, place, z, from, where, covered = false } = item;
@@ -235,8 +244,8 @@ function TableCard({ item, compact, delay, onFollow, onDrop }: TableCardProps) {
     <motion.div
       className={`place place-${where}`}
       style={{ zIndex: dragged ? 300 : z }}
-      initial={toStyle(from)}
-      animate={toStyle(place)}
+      initial={toStyle(from, unit)}
+      animate={toStyle(place, unit)}
       exit="leave"
       variants={variants}
       transition={{ ...FLY, delay }}

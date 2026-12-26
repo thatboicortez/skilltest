@@ -5,6 +5,7 @@ import { ru } from '../locales/ru.ts';
 import { actions } from '../store.ts';
 import { CardFace } from './art.tsx';
 import { COLOR } from './colors.ts';
+import { rem } from './rem.ts';
 
 const Cards = ({ cards }: { cards: readonly Card[] }) => (
   <span className="tile-cards">
@@ -27,7 +28,7 @@ const LINE = {
 } as const;
 
 const Doubt = () => (
-  <svg aria-hidden="true" width="70" height="60" viewBox="6 10 48 42">
+  <svg aria-hidden="true" style={{ width: rem(70), height: rem(60) }} viewBox="6 10 48 42">
     <path d="M14 19c3-4 8-4 12-1M34 24h11M21 45l17-5" strokeWidth="3.5" {...LINE} />
     <circle cx="21" cy="28" r="3.4" fill={COLOR.ink} />
     <circle cx="39" cy="30" r="3.4" fill={COLOR.ink} />
@@ -35,7 +36,7 @@ const Doubt = () => (
 );
 
 const Goat = () => (
-  <svg aria-hidden="true" width="66" height="66" viewBox="0 0 60 60">
+  <svg aria-hidden="true" style={{ width: rem(66), height: rem(66) }} viewBox="0 0 60 60">
     <path
       d="M25 19C22 10 15 5 5 5c1 8 6 15 15 18zM35 19c3-9 10-14 20-14-1 8-6 15-15 18z"
       strokeWidth="4"

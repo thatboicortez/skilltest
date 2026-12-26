@@ -17,7 +17,6 @@
   color: var(--bone);
   background: var(--ink);
   font-family: 'Onest Variable', system-ui, sans-serif;
-  font-size: 16px;
   line-height: 1.4;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -68,19 +67,38 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
+  outline: 0.1875rem solid var(--blue);
+  outline-offset: 0.1875rem;
 }
 
-/* A phone on a phone, a column of a phone on a computer. */
+/*
+ * All sizes are in rem. On a phone 1rem is 16px, on a tablet and a big window everything grows
+ * together: cards, buttons, and text. The JavaScript side of it is `useSize`.
+ */
+html {
+  font-size: 16px;
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  html {
+    font-size: clamp(16px, min(100vw / 40, 100vh / 56), 28px);
+  }
+}
+
+/* A tablet on its side and a computer have their own places for everything, at the end. */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 700px) and (min-height: 700px) {
+  html {
+    font-size: clamp(16px, min(100vw / 64, 100vh / 46), 28px);
+  }
+}
+
 .screen {
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 520px;
+  max-width: 40rem;
   height: 100dvh;
-  max-height: 920px;
   margin: 0 auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
@@ -92,6 +110,56 @@ button {
   display: grid;
   min-height: 100dvh;
   align-items: center;
+  overflow: clip;
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .screen {
+    max-width: 48rem;
+  }
+}
+
+/* The colour goes on behind the clock of the phone. */
+.screen:has(> .scroll > .hero, > .face-stage, > .buy-stage) {
+  background: linear-gradient(var(--top, var(--flame)) env(safe-area-inset-top), transparent 0);
+}
+
+.face-editor {
+  --top: var(--company);
+}
+
+/* The end of a game colours the whole wide screen. */
+.end {
+  box-shadow: 0 0 0 100vmax var(--around);
+}
+
+/* A phone on its side has no room for a hand and a table. The app itself will not turn. */
+.turn-phone {
+  display: none;
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 14 / 10) and (pointer: coarse) {
+  .turn-phone {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    background: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .turn-phone svg {
+    width: 3.5rem;
+    fill: none;
+    stroke: var(--flame);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 @keyframes appear {
@@ -107,10 +175,10 @@ button {
   flex: 1;
   align-items: center;
   justify-content: center;
-  height: 54px;
-  padding: 0 12px;
-  border-radius: 27px;
-  font-size: 16px;
+  height: 3.375rem;
+  padding: 0 0.75rem;
+  border-radius: 1.6875rem;
+  font-size: 1rem;
   font-weight: 700;
   white-space: nowrap;
   transition: scale 0.12s ease-out;
@@ -122,13 +190,13 @@ button.button:active {
 
 .button.large {
   flex: none;
-  height: 60px;
-  border-radius: 30px;
-  font-size: 18px;
+  height: 3.75rem;
+  border-radius: 1.875rem;
+  font-size: 1.125rem;
 }
 
 .button.narrow {
-  flex: 0 0 104px;
+  flex: 0 0 6.5rem;
 }
 
 .flame {
@@ -153,40 +221,40 @@ button.button:active {
 
 .round {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   place-items: center;
-  border-radius: 22px;
+  border-radius: 1.375rem;
   background: var(--surface);
 }
 
 .link {
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 2.75rem;
+  padding: 0 1rem;
   font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 0.25rem;
 }
 
 .top-bar {
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
   align-items: center;
-  height: 44px;
+  height: 2.75rem;
   text-align: center;
 }
 
 .top-bar h1 {
   font-family: var(--display);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 1.25rem;
 }
 
 .top-bar p {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 
 /* Cards. The size here is the same as CARD_W and CARD_H in layout.ts. */
@@ -195,17 +263,17 @@ button.button:active {
   --edge: var(--ink);
   position: relative;
   display: block;
-  width: 88px;
-  height: 124px;
-  padding: 9px 10px;
-  border-radius: 14px;
+  width: 5.5rem;
+  height: 7.75rem;
+  padding: 0.5625rem 0.625rem;
+  border-radius: 0.875rem;
   color: var(--ink);
   background: var(--bone);
-  box-shadow: 0 0 0 2px var(--edge);
+  box-shadow: 0 0 0 0.125rem var(--edge);
   font-family: var(--display);
-  font-size: 23px;
+  font-size: 1.4375rem;
   font-weight: 600;
-  line-height: 25px;
+  line-height: 1.5625rem;
   text-align: left;
 }
 
@@ -220,28 +288,28 @@ button.button:active {
 
 .card-suit {
   display: block;
-  width: 18px;
-  height: 18px;
-  margin-top: 3px;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1875rem;
 }
 
 .card-suit-big {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 40px;
-  height: 40px;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .card-compact {
-  padding: 8px 9px;
-  font-size: 31px;
-  line-height: 33px;
+  padding: 0.5rem 0.5625rem;
+  font-size: 1.9375rem;
+  line-height: 2.0625rem;
 }
 
 .card-compact .card-suit {
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
 }
 
 .card-dim {
@@ -254,8 +322,8 @@ button.button:active {
 
 .card-selected {
   box-shadow:
-    0 0 0 3px var(--ink),
-    0 0 0 6px var(--flame);
+    0 0 0 0.1875rem var(--ink),
+    0 0 0 0.375rem var(--flame);
 }
 
 .face {
@@ -321,35 +389,35 @@ button.button:active {
 }
 
 .padded {
-  padding: 16px 16px 20px;
+  padding: 1rem 1rem 1.25rem;
 }
 
 .row {
   display: flex;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .hint {
   display: block;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
-  line-height: 19px;
+  line-height: 1.1875rem;
 }
 
 .root-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding-left: 8px;
+  min-height: 2.75rem;
+  padding-left: 0.5rem;
 }
 
 .root-head h1 {
   font-family: var(--display);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 2rem;
 }
 
 .round {
@@ -364,7 +432,7 @@ button.button:active {
   display: grid;
   flex: none;
   grid-template-columns: repeat(3, 1fr);
-  padding: 5px 16px 8px;
+  padding: 0.3125rem 1rem 0.5rem;
   border-top: 1px solid var(--line);
   background: var(--ink);
 }
@@ -375,12 +443,12 @@ button.button:active {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  height: 52px;
+  gap: 0.1875rem;
+  height: 3.25rem;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 .tabs [aria-current] {
@@ -388,8 +456,8 @@ button.button:active {
 }
 
 .tab-icon {
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
@@ -412,31 +480,31 @@ button.button:active {
 
 .tab-dot {
   position: absolute;
-  top: 4px;
+  top: 0.25rem;
   left: 50%;
-  width: 10px;
-  height: 10px;
-  margin-left: 12px;
-  border-radius: 5px;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.75rem;
+  border-radius: 0.3125rem;
   background: var(--flame);
-  box-shadow: 0 0 0 2px var(--ink);
+  box-shadow: 0 0 0 0.125rem var(--ink);
 }
 
 .tab-face {
-  border-radius: 14px;
+  border-radius: 0.875rem;
 }
 
 [aria-current] .tab-face {
   box-shadow:
-    0 0 0 2px var(--ink),
-    0 0 0 4px var(--bone);
+    0 0 0 0.125rem var(--ink),
+    0 0 0 0.25rem var(--bone);
 }
 
 /* The banner takes the height that is left, so the page does not scroll. */
 .games {
   display: flex;
   flex-direction: column;
-  padding-bottom: 14px;
+  padding-bottom: 0.875rem;
 }
 
 .games > * {
@@ -444,14 +512,14 @@ button.button:active {
 }
 
 .games > .hero {
-  flex: 1 0 168px;
-  max-height: 372px;
+  flex: 1 0 10.5rem;
+  max-height: 23.25rem;
 }
 
 .hero {
   container-type: size;
   position: relative;
-  border-radius: 0 0 40px 40px;
+  border-radius: 0 0 2.5rem 2.5rem;
   overflow: hidden;
   color: var(--ink);
   background: var(--flame);
@@ -459,8 +527,8 @@ button.button:active {
 
 .hero .round {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 0.75rem;
+  right: 1rem;
   color: var(--bone);
   background: var(--ink);
 }
@@ -468,7 +536,7 @@ button.button:active {
 /* A low banner: the text on the left, the cards on the right. */
 .hero-text {
   position: absolute;
-  inset: 0 0 28px 24px;
+  inset: 0 0 1.75rem 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -476,55 +544,55 @@ button.button:active {
 
 .hero h1 {
   font-family: var(--display);
-  font-size: 40px;
+  font-size: 2.5rem;
   font-weight: 700;
-  line-height: 46px;
+  line-height: 2.875rem;
 }
 
 .hero p {
-  margin: 2px 0 0 1px;
+  margin: 0.125rem 0 0 1px;
   font-weight: 500;
-  line-height: 21px;
+  line-height: 1.3125rem;
 }
 
 .hero-cards {
-  --spread: 38px;
+  --spread: 2.375rem;
   position: absolute;
-  right: 84px;
-  bottom: 14px;
+  right: 5.25rem;
+  bottom: 0.875rem;
   width: 0;
-  height: 124px;
+  height: 7.75rem;
   scale: 0.86;
   transform-origin: 50% 100%;
 }
 
-@container (max-height: 190px) {
+@container (max-height: 11.875rem) {
   .hero-cards {
-    bottom: -10px;
+    bottom: -0.625rem;
   }
 }
 
 /* A high banner: the text at the top, the cards in the middle. */
-@container (min-height: 290px) {
+@container (min-height: 18.125rem) {
   .hero-text {
     justify-content: flex-start;
-    padding-top: clamp(18px, 11cqh, 44px);
+    padding-top: clamp(1.125rem, 11cqh, 2.75rem);
   }
 
   .hero h1 {
-    font-size: 48px;
-    line-height: 55px;
+    font-size: 3rem;
+    line-height: 3.4375rem;
   }
 
   .hero-cards {
-    --spread: 70px;
+    --spread: 4.375rem;
     right: 50%;
-    bottom: 40px;
+    bottom: 2.5rem;
     scale: 0.92;
   }
 }
 
-@container (min-height: 340px) {
+@container (min-height: 21.25rem) {
   .hero-cards {
     scale: 1.22;
   }
@@ -534,21 +602,21 @@ button.button:active {
   --edge: transparent;
   position: absolute;
   top: 0;
-  left: -44px;
+  left: -2.75rem;
 }
 
 .hero-cards .hero-left {
-  transform: translate(calc(var(--spread) * -1), 20px) rotate(-13deg);
+  transform: translate(calc(var(--spread) * -1), 1.25rem) rotate(-13deg);
 }
 
 .hero-cards .hero-right {
-  transform: translate(var(--spread), 20px) rotate(13deg);
+  transform: translate(var(--spread), 1.25rem) rotate(13deg);
 }
 
 .hero-cards .hero-middle {
   color: var(--flame);
   background: var(--ink);
-  box-shadow: 0 0 0 5px var(--flame);
+  box-shadow: 0 0 0 0.3125rem var(--flame);
 }
 
 .hero-middle .card-rank {
@@ -559,46 +627,46 @@ button.button:active {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: -28px;
-  padding: 0 16px;
+  gap: 0.625rem;
+  margin-top: -1.75rem;
+  padding: 0 1rem;
 }
 
 .game-actions .button {
   flex: 1 0 auto;
-  height: 56px;
-  font-size: 18px;
+  height: 3.5rem;
+  font-size: 1.125rem;
 }
 
 .game-actions .row .button {
   flex: 1;
-  height: 50px;
-  font-size: 16px;
+  height: 3.125rem;
+  font-size: 1rem;
 }
 
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
-  padding: 0 8px 0 24px;
+  margin-top: 0.875rem;
+  padding: 0 0.5rem 0 1.5rem;
 }
 
 .section-head h2,
 .decks h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 1.5rem;
 }
 
 .section-head .link {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .shelf {
   display: flex;
-  gap: 10px;
-  padding: 2px 16px;
+  gap: 0.625rem;
+  padding: 0.125rem 1rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -610,37 +678,37 @@ button.button:active {
   flex: none;
   flex-direction: column;
   justify-content: space-between;
-  width: 142px;
-  height: 136px;
-  padding: 14px 14px 12px;
-  border-radius: 24px;
+  width: 8.875rem;
+  height: 8.5rem;
+  padding: 0.875rem 0.875rem 0.75rem;
+  border-radius: 1.5rem;
   overflow: hidden;
   color: var(--ink);
   background: var(--tile);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 17px;
+  line-height: 1.0625rem;
   text-align: left;
 }
 
 .tile strong {
   display: block;
-  font-size: 15px;
-  line-height: 19px;
+  font-size: 0.9375rem;
+  line-height: 1.1875rem;
   white-space: nowrap;
 }
 
 .tile-word {
   font-family: var(--display);
-  font-size: 38px;
+  font-size: 2.375rem;
   font-weight: 700;
-  line-height: 42px;
+  line-height: 2.625rem;
 }
 
 .tile-cards {
   position: relative;
   display: block;
-  height: 66px;
+  height: 4.125rem;
 }
 
 .tile-cards .card {
@@ -650,41 +718,41 @@ button.button:active {
   left: 0;
   scale: 0.52;
   transform-origin: 0 0;
-  box-shadow: 0 0 0 4px var(--edge);
+  box-shadow: 0 0 0 0.25rem var(--edge);
 }
 
 .tile-cards .card:nth-child(1) {
-  transform: translate(0, 8px) rotate(-7deg);
+  transform: translate(0, 0.5rem) rotate(-7deg);
 }
 
 .tile-cards .card:nth-child(2) {
-  transform: translate(52px, 4px);
+  transform: translate(3.25rem, 0.25rem);
 }
 
 .tile-cards .card:nth-child(3) {
-  transform: translate(106px, 0) rotate(7deg);
+  transform: translate(6.625rem, 0) rotate(7deg);
 }
 
 .catalog {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 0.625rem;
+  margin-top: 1rem;
 }
 
 .catalog .tile {
   width: auto;
-  height: 146px;
+  height: 9.125rem;
 }
 
 .open-table {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 68px;
-  margin: 14px 16px 0;
-  padding: 0 12px;
-  border-radius: 24px;
+  gap: 0.75rem;
+  height: 4.25rem;
+  margin: 0.875rem 1rem 0;
+  padding: 0 0.75rem;
+  border-radius: 1.5rem;
   background: var(--surface);
 }
 
@@ -695,9 +763,9 @@ button.button:active {
 
 .open-table .button {
   flex: none;
-  height: 44px;
-  padding: 0 20px;
-  font-size: 15px;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
 }
 
 .open-table strong,
@@ -706,30 +774,30 @@ button.button:active {
 .panel strong {
   display: block;
   font-weight: 600;
-  line-height: 21px;
+  line-height: 1.3125rem;
 }
 
 /* A small phone with the bars of a browser. */
 @media (max-height: 620px) {
   .games {
-    padding-bottom: 8px;
+    padding-bottom: 0.5rem;
   }
 
   .game-actions .button {
-    height: 50px;
+    height: 3.125rem;
   }
 
   .game-actions .row .button {
-    height: 46px;
+    height: 2.875rem;
   }
 
   .section-head {
-    margin-top: 8px;
+    margin-top: 0.5rem;
   }
 
   .shelf .tile {
-    height: 110px;
-    padding-bottom: 9px;
+    height: 6.875rem;
+    padding-bottom: 0.5625rem;
   }
 
   .shelf .tile strong + span {
@@ -737,41 +805,41 @@ button.button:active {
   }
 
   .open-table {
-    height: 56px;
-    margin-top: 8px;
+    height: 3.5rem;
+    margin-top: 0.5rem;
   }
 }
 
 /* Rules */
 
 .rules-intro {
-  margin: 14px 8px 0;
+  margin: 0.875rem 0.5rem 0;
   color: var(--muted);
   text-wrap: pretty;
 }
 
 .rules section {
-  margin-top: 12px;
-  padding: 18px 18px 20px;
-  border-radius: 28px;
+  margin-top: 0.75rem;
+  padding: 1.125rem 1.125rem 1.25rem;
+  border-radius: 1.75rem;
   background: var(--surface);
 }
 
 .rules h2 {
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 1.5rem;
 }
 
 .rules ul {
   display: grid;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
 }
 
 .rules li {
-  line-height: 22px;
+  line-height: 1.375rem;
   text-wrap: pretty;
 }
 
@@ -779,8 +847,8 @@ button.button:active {
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  gap: 12px;
-  margin: 14px 0 16px;
+  gap: 0.75rem;
+  margin: 0.875rem 0 1rem;
 }
 
 .rules-picture figure {
@@ -788,18 +856,18 @@ button.button:active {
 }
 
 .rules-picture figcaption {
-  margin-top: 8px;
+  margin-top: 0.5rem;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 18px;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
 }
 
 .rules-row,
 .rules-pair {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 100px;
+  gap: 0.625rem;
+  height: 6.25rem;
 }
 
 .rules-row .card,
@@ -810,7 +878,7 @@ button.button:active {
 }
 
 .rules-pair .card + .card {
-  margin: 26px 0 0 -52px;
+  margin: 1.625rem 0 0 -3.25rem;
   rotate: 4deg;
 }
 
@@ -818,32 +886,32 @@ button.button:active {
 
 .company-open {
   position: relative;
-  height: 236px;
-  margin-top: 24px;
-  border-radius: 32px;
+  height: 14.75rem;
+  margin-top: 1.5rem;
+  border-radius: 2rem;
   overflow: hidden;
   color: var(--ink);
   background: var(--company);
 }
 
 .company-open + .company-open {
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 
 .company-open > svg {
   position: absolute;
-  top: -8px;
-  right: -10px;
-  width: 190px;
+  top: -0.5rem;
+  right: -0.625rem;
+  width: 11.875rem;
 }
 
 .company-name {
   position: absolute;
   inset: 0;
-  padding: 20px 0 0 20px;
-  font-size: 15px;
+  padding: 1.25rem 0 0 1.25rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 1.25rem;
   text-align: left;
 }
 
@@ -854,22 +922,22 @@ button.button:active {
 
 .company-name h2 {
   width: min-content;
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
   font-family: var(--display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
-  line-height: 27px;
+  line-height: 1.6875rem;
 }
 
 .company-open .button {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
 }
 
 .company-list {
-  padding: 10px 8px 0;
+  padding: 0.625rem 0.5rem 0;
 }
 
 .company-list li + li {
@@ -879,9 +947,9 @@ button.button:active {
 .company-list button {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 0.875rem;
   width: 100%;
-  min-height: 76px;
+  min-height: 4.75rem;
   text-align: left;
 }
 
@@ -898,13 +966,13 @@ button.button:active {
 
 .company {
   color: var(--ink);
-  background: var(--company);
+  background: linear-gradient(to top, var(--ink) env(safe-area-inset-bottom), var(--company) 0);
 }
 
 .company > header {
   display: flex;
   justify-content: space-between;
-  padding: 16px 16px 0;
+  padding: 1rem 1rem 0;
 }
 
 .company > header .round,
@@ -916,34 +984,34 @@ button.button:active {
 }
 
 .company-title {
-  padding: 14px 24px 0;
+  padding: 0.875rem 1.5rem 0;
 }
 
 .company-title h1 {
   width: min-content;
   min-width: 60%;
   font-family: var(--display);
-  font-size: clamp(26px, 8.6vw, 34px);
+  font-size: clamp(1.625rem, 8.6vw, 2.125rem);
   font-weight: 700;
   line-height: 1.14;
 }
 
 .company-title p {
-  margin-top: 8px;
+  margin-top: 0.5rem;
   font-weight: 600;
 }
 
 .company-picture {
   position: relative;
-  flex: 1 1 120px;
+  flex: 1 1 7.5rem;
   min-height: 0;
 }
 
 .company-picture svg {
   position: absolute;
-  right: 8px;
-  bottom: -14px;
-  height: min(250px, 100% + 44px);
+  right: 0.5rem;
+  bottom: -0.875rem;
+  height: min(15.625rem, 100% + 2.75rem);
 }
 
 .company-sheet {
@@ -951,10 +1019,10 @@ button.button:active {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  gap: 14px;
+  gap: 0.875rem;
   min-height: 0;
-  padding: 18px 16px 22px;
-  border-radius: 40px 40px 0 0;
+  padding: 1.125rem 1rem 1.375rem;
+  border-radius: 2.5rem 2.5rem 0 0;
   color: var(--bone);
   background: var(--ink);
 }
@@ -966,15 +1034,15 @@ button.button:active {
 }
 
 .company-sheet .statistics {
-  padding: 4px 8px 10px;
+  padding: 0.25rem 0.5rem 0.625rem;
 }
 
 .company-waiting {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 0 8px;
-  padding: 14px 0 4px;
+  gap: 0.875rem;
+  margin: 0 0.5rem;
+  padding: 0.875rem 0 0.25rem;
   border-top: 1px solid var(--line);
 }
 
@@ -983,14 +1051,14 @@ button.button:active {
 .profile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .profile-me {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin: 14px 0 10px;
+  gap: 1.125rem;
+  margin: 0.875rem 0 0.625rem;
   text-align: left;
 }
 
@@ -1003,25 +1071,25 @@ button.button:active {
   display: block;
   overflow: hidden;
   font-family: var(--display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
-  line-height: 30px;
+  line-height: 1.875rem;
   text-overflow: ellipsis;
 }
 
 .panel {
-  padding: 4px 18px;
-  border-radius: 28px;
+  padding: 0.25rem 1.125rem;
+  border-radius: 1.75rem;
   background: var(--surface);
 }
 
 .panel-back {
-  --back: 40px;
+  --back: 2.5rem;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 0.875rem;
   width: 100%;
-  min-height: 84px;
+  min-height: 5.25rem;
   text-align: left;
 }
 
@@ -1030,7 +1098,7 @@ button.button:active {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 56px;
+  min-height: 3.5rem;
 }
 
 .line + .line {
@@ -1044,7 +1112,7 @@ button.button:active {
 .line > span {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
   color: var(--muted);
 }
 
@@ -1052,7 +1120,7 @@ button.button:active {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-left: -8px;
+  margin-left: -0.5rem;
 }
 
 .danger {
@@ -1061,13 +1129,13 @@ button.button:active {
 
 .field {
   width: 100%;
-  height: 56px;
-  padding: 0 18px;
+  height: 3.5rem;
+  padding: 0 1.125rem;
   border: 0;
-  border-radius: 18px;
+  border-radius: 1.125rem;
   color: var(--bone);
   background: var(--control);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
@@ -1077,15 +1145,15 @@ button.button:active {
 }
 
 .bottom {
-  margin: 8px 16px 22px;
+  margin: 0.5rem 1rem 1.375rem;
 }
 
 .face-stage {
   position: relative;
-  flex: 0 1 372px;
-  min-height: 150px;
-  padding: 16px;
-  border-radius: 0 0 40px 40px;
+  flex: 0 1 23.25rem;
+  min-height: 9.375rem;
+  padding: 1rem;
+  border-radius: 0 0 2.5rem 2.5rem;
   overflow: hidden;
   background: var(--company);
 }
@@ -1103,190 +1171,205 @@ button.button:active {
 
 .face-editor .scroll {
   flex: 1 0 auto;
-  max-height: calc(100% - 232px);
+  max-height: calc(100% - 14.5rem);
 }
 
 .face-editor h1 {
-  padding: 4px 8px 10px;
+  padding: 0.25rem 0.5rem 0.625rem;
   font-family: var(--display);
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 700;
-  line-height: 26px;
+  line-height: 1.625rem;
 }
 
 .swatches {
   display: flex;
   justify-content: space-between;
-  padding: 22px 6px;
+  padding: 1.375rem 0.375rem;
 }
 
 .swatches button {
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 1.375rem;
 }
 
 .face-choice {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px 8px;
+  gap: 0.75rem 0.5rem;
   justify-items: center;
 }
 
 .face-choice button {
-  border-radius: 32px;
+  border-radius: 2rem;
 }
 
 .swatches [aria-pressed='true'],
 .face-choice [aria-pressed='true'] {
   box-shadow:
-    0 0 0 3px var(--ink),
-    0 0 0 6px var(--flame);
+    0 0 0 0.1875rem var(--ink),
+    0 0 0 0.375rem var(--flame);
 }
 
 /* Card backs */
 
 .decks .shelf {
-  gap: 12px;
-  margin: 0 -16px;
-  padding: 12px 16px 14px;
+  gap: 0.75rem;
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem 0.875rem;
 }
 
 .decks h2 {
-  margin: 18px 8px 0;
+  margin: 1.125rem 0.5rem 0;
 }
 
 .decks > .link {
   display: block;
-  margin: 8px auto 0;
+  margin: 0.5rem auto 0;
 }
 
 .deck-now {
-  --back: 100px;
+  --back: 6.25rem;
   display: flex;
   align-items: center;
-  gap: 22px;
-  margin-top: 16px;
-  padding: 20px 20px 20px 32px;
-  border-radius: 32px;
+  gap: 1.375rem;
+  margin-top: 1rem;
+  padding: 1.25rem 1.25rem 1.25rem 2rem;
+  border-radius: 2rem;
   background: var(--surface);
 }
 
 .deck-now strong {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 0.25rem;
   font-family: var(--display);
-  font-size: 20px;
-  line-height: 26px;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
 }
 
 .back-tile {
   flex: none;
-  width: 76px;
-  font-size: 14px;
-  line-height: 18px;
+  width: 4.75rem;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
   text-align: center;
 }
 
 .back-tile strong {
   display: block;
-  margin-top: 11px;
+  margin-top: 0.6875rem;
   font-weight: 600;
 }
 
 .back-frame {
   position: relative;
   display: block;
-  border-radius: 12px;
+  border-radius: 0.75rem;
 }
 
 [aria-pressed='true'] .back-frame {
   box-shadow:
-    0 0 0 3px var(--ink),
-    0 0 0 6px var(--flame);
+    0 0 0 0.1875rem var(--ink),
+    0 0 0 0.375rem var(--flame);
 }
 
 .back-check {
   position: absolute;
-  top: -7px;
-  right: -7px;
+  top: -0.4375rem;
+  right: -0.4375rem;
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
   place-items: center;
-  border-radius: 13px;
+  border-radius: 0.8125rem;
   color: var(--ink);
   background: var(--flame);
-  box-shadow: 0 0 0 3px var(--ink);
+  box-shadow: 0 0 0 0.1875rem var(--ink);
 }
 
 .buy-stage {
-  --back: clamp(130px, 25vh, 210px);
+  --back: clamp(8.125rem, 25vh, 13.125rem);
   --edge: var(--flame);
   position: relative;
   display: grid;
   flex: 1;
   place-items: center;
   min-height: 0;
-  border-radius: 0 0 40px 40px;
+  border-radius: 0 0 2.5rem 2.5rem;
   overflow: hidden;
   background: var(--flame);
 }
 
 .buy-stage .round {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 1rem;
+  left: 1rem;
 }
 
 .buy-about {
-  padding: 28px 24px clamp(20px, 11vh, 110px);
+  padding: 1.75rem 1.5rem clamp(1.25rem, 11vh, 6.875rem);
 }
 
 .buy-about h1 {
   font-family: var(--display);
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 700;
-  line-height: 40px;
+  line-height: 2.5rem;
 }
 
 .buy-about p {
-  margin-top: 8px;
+  margin-top: 0.5rem;
   color: var(--muted);
   text-wrap: pretty;
 }
 
 /* The table before a game */
 
+@media (max-height: 620px) {
+  .lobby-about p,
+  .lobby > .hint {
+    display: none;
+  }
+
+  .lobby .lobby-about {
+    padding-bottom: 0.625rem;
+  }
+
+  .lobby-actions .button.large {
+    height: 3.25rem;
+  }
+}
+
 .lobby {
-  padding: 16px 16px 22px;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1.375rem + env(safe-area-inset-bottom));
 }
 
 .lobby > .hint {
-  margin-top: 6px;
+  margin-top: 0.375rem;
   text-align: center;
 }
 
 .lobby-table {
-  --face: clamp(48px, 8vh, 68px);
-  --back: clamp(38px, 6.4vh, 54px);
+  --face: clamp(3rem, 8vh, 4.25rem);
+  --back: clamp(2.375rem, 6.4vh, 3.375rem);
   position: relative;
   flex: 1;
   min-height: 0;
-  margin: calc(var(--face) / 2 + 14px) 34px calc(var(--face) / 2 + 60px);
+  margin: calc(var(--face) / 2 + 0.875rem) 2.125rem calc(var(--face) / 2 + 3.75rem);
 }
 
 .lobby-table::before {
   position: absolute;
   inset: 8% 12%;
-  border-radius: 60px;
+  border-radius: 3.75rem;
   background: var(--surface);
   content: '';
 }
 
 .lobby-table > .two-backs {
   position: absolute;
-  top: calc(50% + 12px);
+  top: calc(50% + 0.75rem);
   left: 50%;
   translate: -50% -50%;
 }
@@ -1296,12 +1379,12 @@ button.button:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100px;
-  margin-left: -50px;
+  width: 6.25rem;
+  margin-left: -3.125rem;
   translate: 0 calc(var(--face) / -2);
   color: var(--muted);
-  font-size: 13px;
-  line-height: 17px;
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
 }
 
 .lobby-seat > svg,
@@ -1309,38 +1392,38 @@ button.button:active {
   width: var(--face);
   height: var(--face);
   border-radius: 50%;
-  box-shadow: 0 0 0 6px var(--ink);
+  box-shadow: 0 0 0 0.375rem var(--ink);
 }
 
 .lobby-free {
   display: grid;
   place-items: center;
-  border: 2px dashed #6b6e78;
+  border: 0.125rem dashed #6b6e78;
   background: var(--ink);
 }
 
 .lobby-seat strong {
-  margin-top: 8px;
+  margin-top: 0.5rem;
   color: var(--bone);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 19px;
+  line-height: 1.1875rem;
 }
 
 .lobby-about {
-  padding: 0 8px 18px;
+  padding: 0 0.5rem 1.125rem;
   text-align: center;
 }
 
 .lobby-about h2 {
   font-family: var(--display);
-  font-size: clamp(18px, 5.6vw, 22px);
+  font-size: clamp(1.125rem, 5.6vw, 1.375rem);
   font-weight: 700;
-  line-height: 28px;
+  line-height: 1.75rem;
 }
 
 .lobby-about p {
-  margin-top: 4px;
+  margin-top: 0.25rem;
   color: var(--muted);
   text-wrap: balance;
 }
@@ -1348,41 +1431,41 @@ button.button:active {
 .lobby-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .lobby-actions .round {
-  width: 54px;
-  height: 54px;
-  border-radius: 27px;
+  width: 3.375rem;
+  height: 3.375rem;
+  border-radius: 1.6875rem;
   background: var(--control);
 }
 
 /* New game */
 
 .setup {
-  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: calc(0.5rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
 }
 
 .setup-body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 24px;
+  gap: 1.5rem;
   min-height: 0;
-  padding: 22px 0;
+  padding: 1.375rem 0;
   overflow-y: auto;
 }
 
 legend {
-  padding: 0 0 10px;
+  padding: 0 0 0.625rem;
   font-weight: 700;
 }
 
 .modes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .mode {
@@ -1390,8 +1473,8 @@ legend {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 16px 14px;
-  border-radius: 28px;
+  padding: 1rem 0.875rem;
+  border-radius: 1.75rem;
   background: var(--surface);
   text-align: left;
 }
@@ -1404,8 +1487,8 @@ legend {
 
 .mode-about {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 19px;
+  font-size: 0.875rem;
+  line-height: 1.1875rem;
 }
 
 .mode[aria-pressed='true'] .mode-about {
@@ -1416,7 +1499,7 @@ legend {
   position: relative;
   display: block;
   width: 100%;
-  height: 88px;
+  height: 5.5rem;
 }
 
 .mode-cards .card {
@@ -1426,24 +1509,24 @@ legend {
   left: 0;
   scale: 0.62;
   transform-origin: 0 0;
-  box-shadow: 0 0 0 4px var(--edge);
+  box-shadow: 0 0 0 0.25rem var(--edge);
 }
 
 .mode-cards .card:nth-child(1) {
-  transform: translate(0, 8px) rotate(-6deg);
+  transform: translate(0, 0.5rem) rotate(-6deg);
 }
 
 .mode-cards .card:nth-child(2) {
-  transform: translate(58px, 2px) rotate(2deg);
+  transform: translate(3.625rem, 0.125rem) rotate(2deg);
 }
 
 .mode-cards .card:nth-child(3) {
-  transform: translate(118px, 4px) rotate(8deg);
+  transform: translate(7.375rem, 0.25rem) rotate(8deg);
 }
 
 .mode-arrow {
-  width: 34px;
-  height: 29px;
+  width: 2.125rem;
+  height: 1.8125rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 3.5;
@@ -1453,22 +1536,22 @@ legend {
 
 .mode-cards .mode-arrow {
   position: absolute;
-  top: 24px;
-  left: 102px;
+  top: 1.5rem;
+  left: 6.375rem;
 }
 
 .counts {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .counts button {
-  height: 52px;
-  border-radius: 16px;
+  height: 3.25rem;
+  border-radius: 1rem;
   background: var(--surface);
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
@@ -1483,34 +1566,34 @@ legend {
 
 .levels button {
   font-family: inherit;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* Everything fits between the bars of a phone browser. */
 @media (max-height: 720px) {
   .setup-body {
-    gap: 14px;
-    padding: 10px 0;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
   }
 
   .setup legend {
-    padding-bottom: 7px;
+    padding-bottom: 0.4375rem;
   }
 
   .mode {
-    padding: 12px 14px;
+    padding: 0.75rem 0.875rem;
   }
 
   .mode-cards {
     width: 143%;
-    height: 88px;
-    margin-bottom: -26px;
+    height: 5.5rem;
+    margin-bottom: -1.625rem;
     scale: 0.7;
     transform-origin: 0 0;
   }
 
   .counts button {
-    height: 48px;
+    height: 3rem;
   }
 
   .counts + .hint {
@@ -1520,9 +1603,9 @@ legend {
 
 .labelled {
   display: grid;
-  gap: 8px;
+  gap: 0.5rem;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -1531,16 +1614,16 @@ legend {
 }
 
 .counts + .hint {
-  margin-top: 8px;
+  margin-top: 0.5rem;
 }
 
 .switch {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0.75rem;
   width: 100%;
-  min-height: 64px;
+  min-height: 4rem;
   text-align: left;
 }
 
@@ -1550,18 +1633,18 @@ legend {
 
 .switch-track {
   flex: none;
-  width: 56px;
-  height: 32px;
-  padding: 4px;
-  border-radius: 16px;
+  width: 3.5rem;
+  height: 2rem;
+  padding: 0.25rem;
+  border-radius: 1rem;
   background: #3a3e49;
 }
 
 .switch-track::before {
   display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.75rem;
   background: var(--bone);
   content: '';
   transition: transform 0.16s ease-out;
@@ -1573,7 +1656,7 @@ legend {
 
 .switch[aria-checked='true'] .switch-track::before {
   background: var(--ink);
-  transform: translateX(24px);
+  transform: translateX(1.5rem);
 }
 
 /* Game */
@@ -1589,14 +1672,14 @@ legend {
 
 .game .top-bar {
   position: absolute;
-  top: 8px;
-  right: 16px;
-  left: 16px;
+  top: 0.5rem;
+  right: 1rem;
+  left: 1rem;
 }
 
 .table {
   position: absolute;
-  border-radius: 32px;
+  border-radius: 2rem;
   background: var(--surface);
 }
 
@@ -1605,10 +1688,10 @@ legend {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100px;
-  margin-left: -50px;
-  font-size: 13px;
-  line-height: 16px;
+  width: 6.25rem;
+  margin-left: -3.125rem;
+  font-size: 0.8125rem;
+  line-height: 1rem;
   text-align: center;
 }
 
@@ -1621,10 +1704,10 @@ legend {
 }
 
 .seat strong {
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 1.125rem;
 }
 
 .seat-face {
@@ -1637,27 +1720,27 @@ legend {
 
 .shield {
   position: absolute;
-  right: -9px;
-  bottom: -6px;
+  right: -0.5625rem;
+  bottom: -0.375rem;
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 1.375rem;
+  height: 1.375rem;
   place-items: center;
-  border-radius: 11px;
+  border-radius: 0.6875rem;
   background: var(--bone);
-  box-shadow: 0 0 0 3px var(--ink);
+  box-shadow: 0 0 0 0.1875rem var(--ink);
 }
 
 .shield svg {
-  width: 14px;
-  height: 14px;
+  width: 0.875rem;
+  height: 0.875rem;
   fill: var(--ink);
 }
 
 .stock {
   position: absolute;
-  width: 112px;
-  height: 72px;
+  width: 7rem;
+  height: 4.5rem;
   transform-origin: 0 0;
 }
 
@@ -1672,18 +1755,18 @@ legend {
 }
 
 .stock-trump {
-  top: 10px;
-  left: 34px;
+  top: 0.625rem;
+  left: 2.125rem;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 3px;
-  width: 76px;
-  height: 50px;
-  padding-right: 7px;
-  border-radius: 8px;
+  gap: 0.1875rem;
+  width: 4.75rem;
+  height: 3.125rem;
+  padding-right: 0.4375rem;
+  border-radius: 0.5rem;
   font-family: var(--display);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 700;
 }
 
@@ -1692,7 +1775,7 @@ legend {
 }
 
 .stock-trump svg {
-  width: 15px;
+  width: 0.9375rem;
 }
 
 .stock .card-red {
@@ -1700,38 +1783,38 @@ legend {
 }
 
 .stock-back {
-  width: 50px;
+  width: 3.125rem;
 }
 
 .stock > .stock-under {
-  top: 4px;
-  left: 4px;
+  top: 0.25rem;
+  left: 0.25rem;
   filter: brightness(0.7);
 }
 
 .stock-suit {
-  top: 14px;
+  top: 0.875rem;
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 2.625rem;
+  height: 2.625rem;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 0.625rem;
 }
 
 .stock-suit svg {
-  width: 26px;
+  width: 1.625rem;
 }
 
 .stock-text {
   position: absolute;
   transform: translateY(-50%);
-  font-size: 14px;
-  line-height: 19px;
+  font-size: 0.875rem;
+  line-height: 1.1875rem;
 }
 
 .stock-text strong {
   display: block;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -1743,8 +1826,8 @@ legend {
   position: absolute;
   top: 0;
   left: 0;
-  width: 88px;
-  height: 124px;
+  width: 5.5rem;
+  height: 7.75rem;
 }
 
 .place-attack .card,
@@ -1754,14 +1837,14 @@ legend {
 
 .flight {
   z-index: 400;
-  border-radius: 14px;
+  border-radius: 0.875rem;
   overflow: hidden;
   pointer-events: none;
 }
 
 .card-button {
   display: block;
-  border-radius: 14px;
+  border-radius: 0.875rem;
   cursor: default;
 }
 
@@ -1778,17 +1861,17 @@ legend {
   position: absolute;
   top: 0;
   left: 0;
-  width: 88px;
-  height: 124px;
+  width: 5.5rem;
+  height: 7.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border: 3px dashed #6b6e78;
-  border-radius: 14px;
+  gap: 0.375rem;
+  border: 0.1875rem dashed #6b6e78;
+  border-radius: 0.875rem;
   color: var(--bone);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -1799,35 +1882,35 @@ legend {
 
 .table-edge {
   position: absolute;
-  right: 16px;
-  left: 16px;
+  right: 1rem;
+  left: 1rem;
   z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0.5rem;
   height: 0;
 }
 
 .edge-button {
   flex: none;
-  min-width: 128px;
-  height: 48px;
-  padding: 0 24px;
-  border-radius: 24px;
-  box-shadow: 0 0 0 5px var(--ink);
+  min-width: 8rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 0 0 0.3125rem var(--ink);
 }
 
 .bout-status {
   min-width: 0;
-  padding: 8px 14px;
-  border-radius: 19px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1.1875rem;
   overflow: hidden;
   background: var(--control);
-  box-shadow: 0 0 0 5px var(--ink);
-  font-size: 15px;
+  box-shadow: 0 0 0 0.3125rem var(--ink);
+  font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 1.375rem;
   text-overflow: ellipsis;
   white-space: nowrap;
   animation: appear 0.14s ease-out;
@@ -1843,15 +1926,15 @@ legend {
 
 .refusal {
   position: absolute;
-  left: 28px;
+  left: 1.75rem;
   z-index: 350;
-  max-width: min(300px, calc(100% - 56px));
-  padding: 12px 18px;
-  border-radius: 20px;
+  max-width: min(18.75rem, calc(100% - 3.5rem));
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.25rem;
   color: var(--ink);
   background: var(--yellow);
   font-weight: 600;
-  line-height: 21px;
+  line-height: 1.3125rem;
   text-wrap: balance;
   pointer-events: none;
   animation: refusal 0.16s ease-out;
@@ -1860,23 +1943,23 @@ legend {
 @keyframes refusal {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
   }
 }
 
 .time-line {
   position: absolute;
-  right: 16px;
-  left: 16px;
-  height: 6px;
-  border-radius: 3px;
+  right: 1rem;
+  left: 1rem;
+  height: 0.375rem;
+  border-radius: 0.1875rem;
   background: var(--track);
   overflow: hidden;
 }
 
 .time-line div {
-  height: 6px;
-  border-radius: 3px;
+  height: 0.375rem;
+  border-radius: 0.1875rem;
   transform-origin: 0 50%;
   animation: time-line linear both;
 }
@@ -1937,10 +2020,10 @@ legend {
 }
 
 dialog {
-  width: min(358px, calc(100vw - 32px));
+  width: min(22.375rem, calc(100vw - 2rem));
   padding: 0;
   border: 0;
-  border-radius: 32px;
+  border-radius: 2rem;
   color: var(--bone);
   background: var(--control);
 }
@@ -1952,19 +2035,19 @@ dialog::backdrop {
 dialog > div {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 26px 20px 20px;
+  gap: 0.625rem;
+  padding: 1.625rem 1.25rem 1.25rem;
 }
 
 dialog h2 {
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
-  line-height: 26px;
+  line-height: 1.625rem;
 }
 
 dialog p {
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;
   color: var(--muted);
 }
 
@@ -1979,20 +2062,23 @@ dialog .control {
 /* End of the game */
 
 .end {
-  padding: calc(clamp(16px, 4.5vh, 40px) + env(safe-area-inset-top)) 16px
-    calc(8px + env(safe-area-inset-bottom));
+  padding: calc(clamp(1rem, 4.5vh, 2.5rem) + env(safe-area-inset-top)) 1rem
+    calc(0.5rem + env(safe-area-inset-bottom));
   color: var(--ink);
 }
 
 .end-me {
+  --around: var(--bone);
   background: var(--bone);
 }
 
 .end-other {
+  --around: var(--yellow);
   background: var(--yellow);
 }
 
 .end-draw {
+  --around: var(--blue);
   background: var(--blue);
 }
 
@@ -2002,13 +2088,13 @@ dialog .control {
 
 .end-title h1 {
   font-family: var(--display);
-  font-size: clamp(34px, 11vw, 46px);
+  font-size: clamp(2.125rem, 11vw, 2.875rem);
   font-weight: 700;
   line-height: 1.15;
 }
 
 .end-title p {
-  margin-top: 4px;
+  margin-top: 0.25rem;
   font-weight: 500;
 }
 
@@ -2016,7 +2102,7 @@ dialog .control {
   display: grid;
   flex: 1;
   min-height: 0;
-  padding: 6px 0 12px;
+  padding: 0.375rem 0 0.75rem;
 }
 
 .fool-art {
@@ -2033,17 +2119,17 @@ dialog .control {
 
 .statistics {
   width: 100%;
-  padding: 10px 20px;
-  border-radius: 28px;
+  padding: 0.625rem 1.25rem;
+  border-radius: 1.75rem;
   border-spacing: 0;
   color: var(--bone);
   background: var(--ink);
-  line-height: 22px;
+  line-height: 1.375rem;
 }
 
 .statistics th,
 .statistics td {
-  height: clamp(28px, 3.9vh, 33px);
+  height: clamp(1.75rem, 3.9vh, 2.0625rem);
   padding: 0;
   font-weight: 400;
   text-align: right;
@@ -2055,23 +2141,23 @@ dialog .control {
 }
 
 .statistics thead th {
-  width: 62px;
+  width: 3.875rem;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
 .statistics thead th:first-child {
   width: auto;
   color: var(--bone);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .statistics th span {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 0.5625rem;
 }
 
 .statistics .mine > * {
@@ -2095,8 +2181,8 @@ dialog .control {
 .end-actions {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 14px;
+  gap: 0.25rem;
+  margin-top: 0.875rem;
   z-index: 1;
 }
 
@@ -2113,7 +2199,7 @@ dialog .control {
 }
 
 .end-actions .share {
-  height: 48px;
+  height: 3rem;
   font-weight: 600;
 }
 
@@ -2229,7 +2315,7 @@ dialog .control {
 
 @keyframes hat-drop {
   0% {
-    translate: 60px -520px;
+    translate: 3.75rem -32.5rem;
     rotate: 28deg;
     animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
@@ -2239,7 +2325,7 @@ dialog .control {
     animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
   }
   46% {
-    translate: 0 -64px;
+    translate: 0 -4rem;
     rotate: 7deg;
     animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
   }
@@ -2249,7 +2335,7 @@ dialog .control {
     animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
   }
   75% {
-    translate: 0 -20px;
+    translate: 0 -1.25rem;
     rotate: 2deg;
     animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
   }
@@ -2269,7 +2355,7 @@ dialog .control {
 @keyframes fan-card {
   from {
     opacity: 0;
-    translate: 60px 0;
+    translate: 3.75rem 0;
     rotate: 12deg;
   }
 }
@@ -2301,7 +2387,7 @@ dialog .control {
     scale: 1.05 0.95;
   }
   68% {
-    translate: 0 -10px;
+    translate: 0 -0.625rem;
     scale: 0.98 1.03;
   }
   74% {
@@ -2309,7 +2395,7 @@ dialog .control {
     scale: 1.04 0.96;
   }
   80% {
-    translate: 0 -4px;
+    translate: 0 -0.25rem;
     scale: 1 1;
   }
 }
@@ -2323,19 +2409,19 @@ dialog .control {
     rotate: 0deg;
   }
   71% {
-    translate: -5px 0;
+    translate: -0.3125rem 0;
     rotate: -1.5deg;
   }
   74% {
-    translate: 5px 0;
+    translate: 0.3125rem 0;
     rotate: 1.5deg;
   }
   77% {
-    translate: -4px 0;
+    translate: -0.25rem 0;
     rotate: -1deg;
   }
   81% {
-    translate: 3px 0;
+    translate: 0.1875rem 0;
     rotate: 0.6deg;
   }
 }
@@ -2351,12 +2437,12 @@ dialog .control {
   49%,
   55%,
   61% {
-    translate: -2.5px 0;
+    translate: -0.15625rem 0;
   }
   46%,
   52%,
   58% {
-    translate: 2.5px 0;
+    translate: 0.15625rem 0;
   }
 }
 
@@ -2390,7 +2476,7 @@ dialog .control {
   }
   50% {
     scale: 0.8 1.15;
-    translate: 0 2px;
+    translate: 0 0.125rem;
   }
   70% {
     scale: 1.06 0.9;
@@ -2400,7 +2486,7 @@ dialog .control {
 
 @keyframes mouth-wave {
   to {
-    translate: -38px 0;
+    translate: -2.375rem 0;
   }
 }
 
@@ -2431,7 +2517,7 @@ dialog .control {
   }
   56%,
   80% {
-    translate: 0 -9px;
+    translate: 0 -0.5625rem;
     rotate: -20deg;
   }
 }
@@ -2446,7 +2532,7 @@ dialog .control {
   }
   56%,
   80% {
-    translate: 0 -9px;
+    translate: 0 -0.5625rem;
     rotate: 20deg;
   }
 }
@@ -2459,11 +2545,11 @@ dialog .control {
   }
   28%,
   44% {
-    translate: -7px 0;
+    translate: -0.4375rem 0;
   }
   54%,
   72% {
-    translate: 7px 0;
+    translate: 0.4375rem 0;
   }
 }
 
@@ -2493,5 +2579,515 @@ dialog .control {
   .time-line div,
   .time-left {
     animation-timing-function: steps(10);
+  }
+}
+
+/* The smallest phones, and small ones between the bars of a browser. */
+@media (max-height: 600px) {
+  .mode-about {
+    display: none;
+  }
+
+  .setup .button.large,
+  .end .button.large {
+    height: 3.25rem;
+  }
+
+  .setup .switch {
+    min-height: 3.25rem;
+  }
+
+  .end-actions .share {
+    height: 2.75rem;
+  }
+
+  .face-stage {
+    flex: 1 0 5.5rem;
+    min-height: 0;
+  }
+
+  .face-editor .scroll {
+    flex: 0 1 auto;
+    max-height: none;
+  }
+
+  .face-editor .swatches {
+    padding: 0.75rem 0.375rem;
+  }
+
+  .face-editor .bottom {
+    height: 3.25rem;
+    margin-bottom: 0.875rem;
+  }
+}
+
+/* A new table has one more field than a game with bots. */
+@media (max-height: 660px) {
+  .setup:has(.field) .mode-about,
+  .setup:has(.field) .counts + .hint {
+    display: none;
+  }
+
+  .setup:has(.field) .field {
+    height: 3rem;
+  }
+
+  .setup:has(.field) .switch {
+    min-height: 3.25rem;
+  }
+
+  .setup:has(.field) .setup-body {
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+  }
+}
+
+@media (max-width: 340px) {
+  .hero-cards {
+    --spread: 1.75rem;
+    right: 3.75rem;
+  }
+
+  .open-table {
+    padding: 0 0.625rem;
+  }
+
+  .open-table > svg {
+    display: none;
+  }
+
+  .game-actions .row .button {
+    padding: 0 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .setup:has(.field) .switch .hint {
+    display: none;
+  }
+}
+
+/* A tablet on its side and a computer: the whole screen is used, menus are two columns. */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 700px) and (min-height: 501px) {
+  .screen {
+    max-width: none;
+  }
+
+  .tabs {
+    grid-template-columns: repeat(3, 9rem);
+    justify-content: center;
+  }
+
+  /* Home: the game on the left, everything else on the right. */
+  .games {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 1.25rem;
+    padding: 1rem;
+  }
+
+  .games > .hero {
+    grid-row: 1 / 3;
+    max-height: none;
+    border-radius: 2.5rem;
+  }
+
+  .games > .game-actions {
+    grid-row: 3;
+  }
+
+  .games > .section-head {
+    grid-column: 2;
+    margin: 0;
+    padding: 0 0 0 0.5rem;
+  }
+
+  .games > .shelf {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    min-height: 0;
+    padding: 0.5rem 0 0;
+    overflow: visible;
+  }
+
+  .games .tile {
+    width: auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .games .tile:nth-child(n + 7) {
+    display: none;
+  }
+
+  .games > .open-table {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    height: 5rem;
+    margin: 0.625rem 0 0;
+  }
+
+  .hero-text {
+    left: 2rem;
+  }
+
+  /* All games */
+  .padded:has(.catalog) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .catalog {
+    flex: 1;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 1fr;
+  }
+
+  .catalog .tile {
+    height: auto;
+    min-height: 9.125rem;
+  }
+
+  .catalog .tile > :first-child {
+    zoom: 1.5;
+  }
+
+  /* How to play */
+  .rules-intro {
+    text-align: center;
+  }
+
+  .rules-sections {
+    columns: 2;
+    column-gap: 0.75rem;
+    margin-top: 0.875rem;
+  }
+
+  .rules section {
+    margin: 0 0 0.75rem;
+    break-inside: avoid;
+  }
+
+  /* Companies */
+  .padded:has(> .company-list) {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 1rem 1.25rem;
+  }
+
+  .padded:has(> .company-list) > .root-head {
+    grid-column: 1 / 3;
+  }
+
+  .padded > .company-open {
+    grid-column: 1;
+    height: auto;
+    min-height: 14.75rem;
+    margin: 0;
+  }
+
+  .company-name {
+    padding: 1.75rem 0 0 1.75rem;
+  }
+
+  .company-name h2 {
+    font-size: 2rem;
+    line-height: 2.375rem;
+  }
+
+  .company-open > svg {
+    top: auto;
+    right: 0.5rem;
+    bottom: 4rem;
+    width: min(70%, 24rem);
+    max-height: calc(100% - 4rem);
+  }
+
+  .padded > .company-list {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    padding: 0 0.5rem;
+  }
+
+  /* One company */
+  .company {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    background: var(--company);
+  }
+
+  .company-title h1 {
+    font-size: 2.5rem;
+  }
+
+  .company-picture svg {
+    right: 1rem;
+    bottom: 0;
+    height: min(26rem, 100%);
+  }
+
+  .company-sheet {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    justify-content: space-between;
+    padding: 1.5rem 1.25rem 1.25rem;
+    border-radius: 2.5rem 0 0 2.5rem;
+  }
+
+  /* Profile */
+  .profile {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .profile > .root-head {
+    grid-column: 1 / 3;
+  }
+
+  .profile > :not(.root-head, .profile-me) {
+    grid-column: 2;
+  }
+
+  .profile > .profile-me {
+    position: relative;
+    grid-column: 1;
+    grid-row: 2 / 6;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 0;
+    border-radius: 2.5rem;
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .profile-me > .face {
+    width: 13rem !important;
+    height: 13rem !important;
+  }
+
+  .profile-me > span {
+    flex: none;
+    max-width: 90%;
+  }
+
+  .profile-me strong {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+
+  .profile-me > svg:last-child {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+
+  .profile > .profile-links {
+    flex-direction: row;
+    align-self: end;
+  }
+
+  /* A big picture on the left, what to do with it on the right. */
+  .face-editor,
+  .buy {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    column-gap: 0.5rem;
+    background: none;
+  }
+
+  .face-stage,
+  .buy-stage {
+    grid-row: 1 / 3;
+    margin: 1rem 0 1rem 1rem;
+    border-radius: 2.5rem;
+  }
+
+  .face-editor .scroll {
+    align-self: center;
+    max-height: 100%;
+  }
+
+  .face-editor .bottom,
+  .buy .bottom {
+    margin-bottom: 1rem;
+  }
+
+  .buy-stage {
+    --back: 16rem;
+  }
+
+  .buy-about {
+    align-self: center;
+  }
+
+  /* Card backs */
+  .decks {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    grid-template-rows: auto auto auto auto auto 1fr;
+    column-gap: 1.5rem;
+  }
+
+  .decks > .top-bar {
+    grid-column: 1 / 3;
+  }
+
+  .decks > .deck-now {
+    --back: 11rem;
+    grid-row: 2 / 7;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .decks > :not(.top-bar, .deck-now) {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .decks > .shelf {
+    margin: 0;
+    padding: 0.75rem 0.5rem 0.875rem;
+  }
+
+  .decks > .link {
+    justify-self: start;
+    margin: 0;
+  }
+
+  .back-tile {
+    width: 6.25rem;
+  }
+
+  /* A new game */
+  .setup-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 1.5rem 2rem;
+  }
+
+  .setup-body > :has(> .modes) {
+    grid-column: 1;
+    grid-row: 1 / 4;
+  }
+
+  .setup-body > :not(:has(> .modes)) {
+    grid-column: 2;
+  }
+
+  .setup-body > .labelled {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .setup-body > .labelled + :has(> .modes) {
+    grid-row: 2 / 4;
+  }
+
+  .setup > .button {
+    align-self: center;
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  /* The table before a game */
+  .lobby {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    grid-template-rows: auto auto 1fr 1fr;
+    column-gap: 1.25rem;
+  }
+
+  .lobby > .top-bar,
+  .lobby > .hint {
+    grid-column: 1 / 3;
+  }
+
+  .lobby-table {
+    grid-row: 3 / 5;
+  }
+
+  .lobby-about {
+    align-self: end;
+  }
+
+  .lobby-actions {
+    grid-column: 2;
+  }
+
+  /* The end of a game */
+  .end {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: 2rem;
+    padding: 1.5rem 2rem;
+  }
+
+  .end-title {
+    align-self: end;
+    grid-column: 2;
+    padding-bottom: 1.25rem;
+  }
+
+  .end-art {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    padding: 1rem 0;
+  }
+
+  .end > .statistics,
+  .end-actions {
+    grid-column: 2;
+  }
+
+  /* The title is beside the opponents. */
+  .game .top-bar {
+    top: 0.875rem;
+    right: auto;
+    grid-template-columns: 2.75rem 9rem;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  .game .top-bar h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Less wide, as an open foldable phone. */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 700px) and (max-width: 960px) and (min-height: 501px) {
+  .games > .shelf {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container (min-height: 26rem) and (min-width: 26rem) {
+  .hero h1 {
+    font-size: 4rem;
+    line-height: 4.5rem;
+  }
+
+  .hero p {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  .hero-cards {
+    bottom: 3.5rem;
+    scale: 1.75;
   }
 }

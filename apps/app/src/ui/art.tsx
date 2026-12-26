@@ -1,6 +1,7 @@
 import { rankOf, suitOf, type Card, type Suit } from '@durak/engine';
 import type { CSSProperties, ReactNode } from 'react';
 import { COLOR } from './colors.ts';
+import { rem } from './rem.ts';
 
 const SUIT_PATH: Record<Suit, string> = {
   s: 'M12 2C5 8 2 11 2 14.4 2 17 4 18.8 6.4 18.8 8.2 18.8 9.8 18 10.8 16.6 10.6 19 9.8 20.8 8.4 22H15.6C14.2 20.8 13.4 19 13.2 16.6 14.2 18 15.8 18.8 17.6 18.8 20 18.8 22 17 22 14.4 22 11 19 8 12 2Z',
@@ -82,8 +83,7 @@ export function Icon({ children, size = 20 }: { children: ReactNode; size?: numb
   return (
     <svg
       aria-hidden="true"
-      width={size}
-      height={size}
+      style={{ width: rem(size), height: rem(size) }}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

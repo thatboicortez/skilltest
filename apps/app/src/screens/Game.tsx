@@ -81,7 +81,7 @@ export function Game() {
                 height: layout.table.h,
               }}
             />
-            <Stock view={view} place={layout.stock} />
+            <Stock view={view} place={layout.stock} unit={layout.unit} />
             <Seats view={view} clock={frame.clock} seat={layout.seat} />
             <Cards view={view} layout={layout} board={board} />
             <TableEdge frame={frame} top={layout.table.y + layout.table.h} />
@@ -90,7 +90,9 @@ export function Game() {
                 key={refusal?.id ?? dragHint}
                 role="status"
                 className="refusal"
-                style={{ bottom: `calc(100% - ${layout.table.y + layout.table.h - 32}px)` }}
+                style={{
+                  bottom: `calc(100% - ${layout.table.y + layout.table.h - 32 * layout.unit}px)`,
+                }}
               >
                 {refusal ? ru.refusal(refusal) : ru.dragHint}
               </p>

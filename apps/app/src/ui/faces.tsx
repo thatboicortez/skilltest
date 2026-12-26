@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { colorOf, type FaceKind, type Person } from '../data/people.ts';
 import { COLOR } from './colors.ts';
+import { rem } from './rem.ts';
 
 const LINE = {
   fill: 'none',
@@ -121,8 +122,14 @@ export function SadFeatures({ face }: { face: Person['face'] }) {
 
 export function Face({ person, size }: { person: Person; size: number | string }) {
   const color = colorOf(person);
+  const side = typeof size === 'number' ? rem(size) : size;
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 60 60" className="face">
+    <svg
+      aria-hidden="true"
+      style={{ width: side, height: side }}
+      viewBox="0 0 60 60"
+      className="face"
+    >
       {person.face === 'bot' ? (
         <>
           <path d="M30 12V4" stroke={color} strokeWidth="4" strokeLinecap="round" />

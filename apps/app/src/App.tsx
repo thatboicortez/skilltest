@@ -15,6 +15,7 @@ import { Rules } from './screens/Rules.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { useApp, type Screen } from './store.ts';
 import { Notice } from './ui/Notice.tsx';
+import { TurnPhone } from './ui/TurnPhone.tsx';
 
 const SCREENS: Record<Screen, ComponentType> = {
   games: Games,
@@ -40,6 +41,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <Screen key={name} />
       <Notice />
+      <TurnPhone />
     </MotionConfig>
   );
 }

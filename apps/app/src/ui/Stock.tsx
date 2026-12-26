@@ -4,9 +4,17 @@ import { ru } from '../locales/ru.ts';
 import { isRed, SuitIcon } from './art.tsx';
 import { CardBack } from './CardBack.tsx';
 
-export function Stock({ view, place }: { view: PlayerView; place: Layout['stock'] }) {
+interface Props {
+  view: PlayerView;
+  place: Layout['stock'];
+  unit: number;
+}
+
+export function Stock({ view, place, unit }: Props) {
   const { trump, trumpCard, deckCount } = view;
-  const { x, y, scale } = place;
+  const { x, y, scale, textBelow } = place;
+  const width = deckCount > 1 ? 122 : deckCount === 1 ? 90 : 54;
+  const height = deckCount > 0 ? 72 : 56;
   return (
     <>
       <div className="stock" style={{ left: x, top: y, scale: String(scale) }}>
@@ -29,10 +37,11 @@ export function Stock({ view, place }: { view: PlayerView; place: Layout['stock'
       </div>
       <div
         className="stock-text"
-        style={{
-          left: x + (deckCount > 1 ? 122 : deckCount === 1 ? 90 : 54) * scale,
-          top: y + 35 * scale,
-        }}
+        style={
+          textBelow
+            ? { left: x, top: y + (height * scale + 29) * unit }
+            : { left: x + width * scale * unit, top: y + 35 * scale * unit }
+        }
       >
         <strong>{ru.trump(trump)}</strong>
         <span>{deckCount > 0 ? ru.inDeck(deckCount) : ru.deckEmpty}</span>
