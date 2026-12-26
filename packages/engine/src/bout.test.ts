@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
+import { legalActions, waitingFor } from './legal.ts';
 import {
   attack,
   defend,
+  endBout,
   eventsOf,
   pass,
   play,
@@ -119,30 +121,45 @@ describe('throwing in', () => {
 });
 
 describe('beaten', () => {
-  test('the bout waits for everyone who can throw in', () => {
+  test('the bout waits for everyone with cards', () => {
     const game = setup({ hands: ['6h Kc', '9s 10s', '7h Qc', 'Ac 8c'], table: '6s/7s', limit: 4 });
-    const one = play(game, [0, pass]);
+    const one = play(game, [0, pass], [2, pass]);
     expect(one.table).toHaveLength(1);
-    const two = play(one, [2, pass]);
+    const two = play(one, [3, pass]);
     expect(two.table).toEqual([]);
     expect(two.discard).toEqual(expect.arrayContaining(['6s', '7s']));
     expect([two.attacker, two.defender]).toEqual([1, 2]);
   });
 
-  test('it ends at once when nobody has a matching card', () => {
+  test('it waits for a pass even when nobody has a matching card, so nobody learns that', () => {
     const game = setup({ hands: ['6s Kc', '7s 10s', 'Qc Qh'] });
-    const next = play(game, [0, attack('6s')], [1, defend('6s', '7s')]);
+    const beaten = play(game, [0, attack('6s')], [1, defend('6s', '7s')]);
+    expect(beaten.table).toHaveLength(1);
+    expect(waitingFor(beaten)).toEqual([0, 2]);
+    expect(legalActions(beaten, 0)).toEqual([pass]);
+    const next = play(beaten, [2, pass], [0, pass]);
     expect([next.table.length, next.attacker, next.bout]).toEqual([0, 1, 3]);
   });
 
-  test('it ends at once when the limit is reached', () => {
+  test('it waits for a pass when the limit is reached', () => {
     const game = setup({
       hands: ['6h 6c Kc', '7s 7h', 'Qc Qh'],
       deck: 'Ad',
       limit: 1,
       table: '6s',
     });
-    expect(play(game, [1, defend('6s', '7s')]).table).toEqual([]);
+    const beaten = play(game, [1, defend('6s', '7s')]);
+    expect(beaten.table).toHaveLength(1);
+    expect(play(beaten, [0, pass], [2, pass]).table).toEqual([]);
+  });
+
+  test('a player without cards is not asked', () => {
+    const game = setup({ hands: ['6s', '7s 10s', 'Qc Qh'] });
+    const beaten = play(game, [0, attack('6s')], [1, defend('6s', '7s')]);
+    expect(waitingFor(beaten)).toEqual([2]);
+    expect(refusal(beaten, 0, pass)).toBe('NOTHING_TO_THROW');
+    const alone = play(setup({ hands: ['6s', '7s 10s'] }), [0, attack('6s')]);
+    expect(play(alone, [1, defend('6s', '7s')]).table).toEqual([]);
   });
 
   test('a new card cancels earlier passes', () => {
@@ -169,14 +186,14 @@ describe('taking', () => {
     const game = setup({ hands: ['6s 6h Kc', '10s 9h 8h', '6c Qc'], limit: 3 });
     const taking = play(game, [0, attack('6s')], [1, take]);
     expect(taking.table).toHaveLength(1);
-    const next = play(taking, [2, toss('6c')], [0, pass]);
+    const next = endBout(play(taking, [2, toss('6c')]));
     expect(next.hands[1]).toEqual(expect.arrayContaining(['10s', '9h', '8h', '6s', '6c']));
     expect([next.attacker, next.defender]).toEqual([2, 0]);
   });
 
   test('with two players the same attacker goes again', () => {
-    const next = play(setup({ hands: ['6s Kc', '7h 9h'] }), [0, attack('6s')], [1, take]);
-    expect([next.attacker, next.defender]).toEqual([0, 1]);
+    const next = endBout(play(setup({ hands: ['6s Kc', '7h 9h'] }), [0, attack('6s')], [1, take]));
+    expect([next.attacker, next.defender, next.bout]).toEqual([0, 1, 3]);
   });
 
   test('it cannot be cancelled', () => {
@@ -195,7 +212,7 @@ describe('taking', () => {
 
   test('cards on the table are taken together with the ones that beat them', () => {
     const game = setup({ hands: ['Kc', '9s', 'Qc'], table: '6s/7s 6h', limit: 2 });
-    expect(play(game, [1, take]).hands[1]).toHaveLength(4);
+    expect(endBout(play(game, [1, take])).hands[1]).toHaveLength(4);
   });
 });
 
@@ -208,8 +225,7 @@ test('drawing: lead attacker, then clockwise, the defender last; the trump card 
     table: '6c/Ah',
     limit: 6,
   });
-  // Player 1 has an ace, so the bout waits for the pass.
-  const next = play(game, [0, toss('6s')], [2, take], [1, pass]);
+  const next = endBout(play(game, [0, toss('6s')], [2, take]));
   expect(next.hands[1]).toContain('Jc');
   expect(next.hands[3]).toContain('Qc');
   expect(next.hands[0]).toEqual(expect.arrayContaining(['Kc', '6d']));
@@ -223,15 +239,15 @@ test('drawing: the defender gets nothing when the deck runs out before', () => {
     hands: ['6s 7c 8c 9c 10c Jc', '7s 9h 10h Jh Qh Kh', 'Qs Ks As 8h Ac Kc'],
     deck: '6d',
   });
-  const next = play(game, [0, attack('6s')], [1, defend('6s', '7s')], [0, pass]);
+  const next = endBout(play(game, [0, attack('6s')], [1, defend('6s', '7s')]));
   expect(next.hands.map((hand) => hand.length)).toEqual([6, 5, 6]);
   expect(next.hands[0]).toContain('6d');
 });
 
 test('events tell how many cards were drawn, but not which', () => {
   const game = setup({ hands: ['6s 9c', '7s 10h', 'Qs Kh'], deck: 'Ac Ah As 8c 6d' });
-  const state = play(game, [0, attack('6s')]);
-  const events = eventsOf(state, 1, defend('6s', '7s'));
-  expect(events.map((event) => event.type)).toEqual(['played', 'beaten', 'drew']);
+  const state = play(game, [0, attack('6s')], [1, defend('6s', '7s')], [2, pass]);
+  const events = eventsOf(state, 0, pass);
+  expect(events.map((event) => event.type)).toEqual(['passed', 'beaten', 'drew']);
   expect(JSON.stringify(events)).not.toMatch(/Ac|Ah|As|8c|6d/);
 });

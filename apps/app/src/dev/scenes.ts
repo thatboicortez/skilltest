@@ -54,6 +54,8 @@ const SCENES: Record<string, () => GameState> = {
         'Kc',
       ],
     }),
+  beaten: () =>
+    setup({ hands: ['Kc 9s', '6s 7h', 'Kd'], table: '8s/10s 8h/Jh', deck: '9d', limit: 4 }),
   taking: () =>
     play(setup({ hands: ['8c 9s', '6s 7h', 'Kd'], table: '8s', deck: '9d' }), [1, take]),
   fool1: () => over(['6c', '', '', ''], 0),
@@ -74,5 +76,5 @@ export function openScene(name: string): void {
     scores: state.hands.map((_, seat) => ({ games: 9, wins: (seat * 2 + 1) % 5, fools: seat % 3 })),
   });
   const clock = { id: 1, total: 30_000, left: 18_000, running: false };
-  show({ view, clock, leaving: null, drawn: [], hold: 0 });
+  show({ view, clock, leaving: null, outcome: null, drawn: [], hold: 0 });
 }

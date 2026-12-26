@@ -4,19 +4,23 @@ import type { Clock, Update } from './localTable.ts';
 /** Where the cards go when they leave the table. */
 export type Leaving = { to: 'discard' } | { to: 'player'; player: number };
 
+export type Outcome = { type: 'beaten' } | { type: 'took'; player: number };
+
 export interface Frame {
   view: PlayerView;
   clock: Clock | null;
   /** null while no bout ends. */
   leaving: Leaving | null;
+  /** Shown on the table when a bout ends. */
+  outcome: Outcome | null;
   /** Cards that others take from the deck. */
   drawn: { player: number; count: number }[];
   /** How long to show it before the next one. */
   hold: number;
 }
 
-const SEE_LAST_CARD = 850;
-const SEE_DECISION = 450;
+const SEE_LAST_CARD = 1_300;
+const SEE_DECISION = 1_000;
 
 /**
  * The last card of a bout and the empty table come in one update.
@@ -34,6 +38,7 @@ export function framesOf(before: PlayerView | null, { view, events, clock }: Upd
     view,
     clock,
     leaving: took ? { to: 'player', player: took.player } : ended ? { to: 'discard' } : null,
+    outcome: null,
     drawn,
     hold: 0,
   };
@@ -44,6 +49,7 @@ export function framesOf(before: PlayerView | null, { view, events, clock }: Upd
       view: withPlayedCards(before, events),
       clock: null,
       leaving: null,
+      outcome: took ? { type: 'took', player: took.player } : { type: 'beaten' },
       drawn: [],
       hold: played ? SEE_LAST_CARD : SEE_DECISION,
     },

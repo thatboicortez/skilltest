@@ -1,6 +1,6 @@
 import type { Card, Suit } from './cards.ts';
-import { legalActions, whyNot } from './legal.ts';
-import { at, isIn, isOpen } from './table.ts';
+import { legalActions, waitingFor, whyNot } from './legal.ts';
+import { at } from './table.ts';
 import type { Action, GameConfig, GameResult, GameState, Pair, Reason } from './types.ts';
 
 /** Everything one player may know. Only this goes to the client. */
@@ -46,21 +46,10 @@ export function viewFor(state: GameState, player: number): PlayerView {
     limit: state.limit,
     bout: state.bout,
     out: [...state.out],
-    waiting: publicWaiting(state),
+    waiting: waitingFor(state),
     legal: legalActions(state, player),
     result: state.result && { ...state.result },
   };
-}
-
-function publicWaiting(state: GameState): number[] {
-  if (state.result) return [];
-  if (state.table.length === 0) return [state.attacker];
-  if (isOpen(state) && !state.taking) return [state.defender];
-  return state.hands.flatMap((hand, player) =>
-    isIn(state, player) && player !== state.defender && hand.length > 0 && !state.passed[player]
-      ? [player]
-      : [],
-  );
 }
 
 /** The same answer as `whyNot`, for the owner of the view. Needs no hidden cards. */

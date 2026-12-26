@@ -62,7 +62,7 @@ export function applyAction(before: GameState, player: number, action: Action): 
       break;
   }
 
-  // Nothing left to beat and nobody can or wants to throw in.
+  // Nothing left to beat and everybody said «бито».
   if ((state.taking || !isOpen(state)) && waitingFor(state).length === 0) {
     finishBout(state, events);
   }

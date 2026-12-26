@@ -1,7 +1,7 @@
 import { applyAction, viewFor, type GameState } from '@durak/engine';
-import { attack, defend, play, setup, take, toss } from '@durak/engine/testing/helpers';
+import { attack, defend, pass, play, setup, take, toss } from '@durak/engine/testing/helpers';
 import { describe, expect, test } from 'vitest';
-import { defenseOf, movesWith, tapCard } from './controls.ts';
+import { canPass, canPlayCard, defenseOf, movesWith, tapCard } from './controls.ts';
 import { framesOf } from './frames.ts';
 
 const me = (state: GameState) => viewFor(state, 0);
@@ -35,6 +35,14 @@ describe('tap', () => {
   });
 });
 
+test('«бито» is there even with nothing to throw in, the player ends the bout', () => {
+  const game = setup({ hands: ['6s Kc', '7s 10s'] });
+  const view = me(play(game, [0, attack('6s')], [1, defend('6s', '7s')]));
+  expect(canPass(view)).toBe(true);
+  expect(canPlayCard(view)).toBe(false);
+  expect(view.table).toHaveLength(1);
+});
+
 test('a trump of the same rank can both beat and transfer', () => {
   const view = me(
     setup({
@@ -66,11 +74,13 @@ describe('frames', () => {
   };
 
   test('the last card is seen before the table is cleared', () => {
-    const state = play(setup({ hands: ['6s Kc', '7s 10s', 'Qc Qh'] }), [0, attack('6s')]);
+    // The attacker has no more cards, so nobody is asked and the defense ends the bout.
+    const state = play(setup({ hands: ['6s', '7s 10s'], deck: 'Ac 9d' }), [0, attack('6s')]);
     const [first, second, ...rest] = show(state, 1, defend('6s', '7s'));
     expect(rest).toEqual([]);
     expect(first?.view.table).toEqual([{ attack: '6s', by: 0, defense: '7s' }]);
-    expect(first?.view.handCounts).toEqual([1, 1, 2]);
+    expect(first?.view.handCounts).toEqual([0, 1]);
+    expect(first?.outcome).toEqual({ type: 'beaten' });
     expect(first?.view.legal).toEqual([]);
     expect(first?.hold).toBeGreaterThan(500);
     expect(second?.view.table).toEqual([]);
@@ -78,8 +88,10 @@ describe('frames', () => {
   });
 
   test('taken cards go to the player who takes', () => {
-    const state = play(setup({ hands: ['6s Kc', '9h 10s', 'Qc Qh'] }), [0, attack('6s')]);
-    const frames = show(state, 1, take);
+    const game = setup({ hands: ['6s Kc', '9h 10s', 'Qc Qh'] });
+    const state = play(game, [0, attack('6s')], [1, take], [0, pass]);
+    const frames = show(state, 2, pass);
+    expect(frames[0]?.outcome).toEqual({ type: 'took', player: 1 });
     expect(frames[0]?.view.taking).toBe(true);
     expect(frames[1]?.leaving).toEqual({ to: 'player', player: 1 });
   });

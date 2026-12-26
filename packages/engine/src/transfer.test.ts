@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   attack,
   defend,
+  endBout,
   pass,
   play,
   refusal,
@@ -86,13 +87,13 @@ test('after a transfer the new lead draws first and the turn moves from the new 
     trump: 'd',
   });
   const next = play(state, [0, attack('7c')], [1, transfer('7h')], [2, defend('7c', '10c')]);
-  const beaten = play(next, [2, defend('7h', '10h')]);
+  const beaten = endBout(play(next, [2, defend('7h', '10h')]));
   expect(beaten.hands[1]).toEqual(['9s', '6c', '6h', '6s', '8c', '8h']);
   expect(beaten.hands[3]).toEqual(['Ac', 'As', '8s', '9c', '9h', '6d']);
   expect(beaten.hands[0]).toEqual(['Kc']);
   expect([beaten.attacker, beaten.defender]).toEqual([2, 3]);
 
-  const taken = play(next, [2, take]);
+  const taken = endBout(play(next, [2, take]));
   expect([taken.attacker, taken.defender]).toEqual([3, 0]);
 });
 

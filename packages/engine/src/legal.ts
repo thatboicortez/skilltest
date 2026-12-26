@@ -56,7 +56,7 @@ export function whyNot(state: GameState, player: number, action: Action): Reason
       if (isDefender) return 'NOT_YOUR_TURN';
       if (state.table.length === 0 || (isOpen(state) && !state.taking)) return 'CANNOT_PASS_YET';
       if (state.passed[player]) return 'ALREADY_PASSED';
-      return canThrow(state, player) ? null : 'NOTHING_TO_THROW';
+      return hand.length > 0 ? null : 'NOTHING_TO_THROW';
     default:
       return 'UNKNOWN_ACTION';
   }
@@ -67,16 +67,16 @@ export function limitAfterTransfer(state: GameState): number {
   return boutLimit(state.config, state.bout, at(state.hands, next).length);
 }
 
-const canThrow = (state: GameState, player: number): boolean =>
-  at(state.hands, player).some((card) => !whyNot(state, player, { type: 'throw', card }));
-
-/** Whose decision the game waits for. Knows all the hands, so it must not leave the server. */
+/**
+ * Whose decision the game waits for. Everybody but the defender has to say «бито», also with
+ * nothing to throw in: a bout that ends at once would tell the others about that hand.
+ */
 export function waitingFor(state: GameState): number[] {
   if (state.result) return [];
   if (state.table.length === 0) return [state.attacker];
   if (isOpen(state) && !state.taking) return [state.defender];
   return state.hands.flatMap((_, player) =>
-    isIn(state, player) && canThrow(state, player) ? [player] : [],
+    whyNot(state, player, { type: 'pass' }) === null ? [player] : [],
   );
 }
 

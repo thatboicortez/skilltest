@@ -6,7 +6,8 @@ const phone = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 6,
+  // Six browsers with animations at once overload an ordinary computer.
+  workers: 3,
   timeout: 40_000,
   expect: { timeout: 5_000 },
   reporter: 'list',

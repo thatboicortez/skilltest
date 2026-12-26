@@ -42,10 +42,12 @@ export const ME = 0;
 export const MOVE_TIME = 30_000;
 export const THROW_TIME = 8_000;
 /** The screen needs this long to show the end of a bout. */
-export const BOUT_END = 1_500;
+export const BOUT_END = 1_700;
 const DEAL = 1_300;
 const THINK = 650;
 const THINK_MORE = 500;
+/** When somebody already said «бито», the bots with nothing to add do not make everybody wait. */
+const PASS_TOO = 160;
 
 /** A game with bots on this device. Seat 0 is the player. In stage 3 a server takes this place. */
 export class LocalTable {
@@ -162,7 +164,8 @@ export class LocalTable {
     if (this.#paused) return;
     const move = this.#botMove();
     if (!move) return;
-    const think = delay + THINK + this.#random(THINK_MORE);
+    const follows = move.action.type === 'pass' && this.#state.passed.includes(true);
+    const think = delay + (follows ? PASS_TOO : THINK + this.#random(THINK_MORE));
     this.#botTimer = setTimeout(() => this.#act(move.player, move.action), think / this.#speed);
   }
 

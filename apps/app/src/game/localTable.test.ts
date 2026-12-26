@@ -145,3 +145,36 @@ test('the rest of the game can be skipped only after leaving it', () => {
   }
   expect(skipped).toBeGreaterThan(0);
 });
+
+test('a bout of others never ends before the player says «бито»', () => {
+  let ended = 0;
+  let withNothingToThrow = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const { table, updates, last } = open(seed, { players: 2 + (seed % 3) });
+    let passed = false;
+    let seen = 0;
+    for (let i = 0; i < 4000 && !last().view.result; i++) {
+      for (; seen < updates.length; seen++) {
+        const before = updates[seen - 1]?.view;
+        for (const event of updates[seen]?.events ?? []) {
+          if (event.type === 'played') passed = false;
+          if (event.type === 'passed' && event.player === ME) passed = true;
+          if (event.type !== 'beaten' && event.type !== 'took') continue;
+          if (before && before.defender !== ME && before.hand.length > 0) {
+            expect(passed).toBe(true);
+            ended += 1;
+          }
+          passed = false;
+        }
+      }
+      const { view } = last();
+      if (view.legal.length === 1 && view.legal[0]?.type === 'pass') withNothingToThrow += 1;
+      const action = chooseAction(view);
+      if (action) table.send(action);
+      vi.advanceTimersByTime(300);
+    }
+    table.close();
+  }
+  expect(ended).toBeGreaterThan(50);
+  expect(withNothingToThrow).toBeGreaterThan(50);
+});

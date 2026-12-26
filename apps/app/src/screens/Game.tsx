@@ -3,6 +3,7 @@ import { layoutFor } from '../game/layout.ts';
 import { ru } from '../locales/ru.ts';
 import { actions, ME, useApp } from '../store.ts';
 import { BackIcon } from '../ui/art.tsx';
+import { BoutStatus } from '../ui/BoutStatus.tsx';
 import { Cards } from '../ui/Cards.tsx';
 import { Controls } from '../ui/Controls.tsx';
 import { LeaveDialog } from '../ui/LeaveDialog.tsx';
@@ -82,6 +83,7 @@ export function Game() {
             <Stock view={view} place={layout.stock} />
             <Seats view={view} clock={frame.clock} seat={layout.seat} />
             <Cards view={view} layout={layout} board={board} />
+            <BoutStatus frame={frame} top={layout.table.y + layout.table.h} />
             {refusal && (
               <p
                 key={refusal.id}

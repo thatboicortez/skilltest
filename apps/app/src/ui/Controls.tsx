@@ -81,5 +81,5 @@ function Buttons({ view, selected, target }: Props) {
 
 function waitingText(view: PlayerView): string {
   if (view.defender === ME && view.table.length > 0) return ru.othersThrow;
-  return view.waiting.includes(ME) ? ru.nothingToThrow : ru.wait;
+  return ru.wait;
 }

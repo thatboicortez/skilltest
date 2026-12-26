@@ -63,6 +63,8 @@ for (const { mode, players, seed } of [
   { mode: 'Подкидной', players: 6, seed: 8 },
 ]) {
   test(`a whole game: ${mode}, ${players}`, async ({ page }) => {
+    // Two games. A game that hangs is noticed after 8 seconds, see playToTheEnd.
+    test.setTimeout(90_000);
     await page.goto(`/?seed=${seed}&speed=40`);
     await button(page, 'Играть с ботом').click();
     await page.getByRole('button', { name: mode }).click();
@@ -99,6 +101,17 @@ test('a wrong card explains itself', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText(
     'Девятка пик не бьёт десятку червей: другая масть',
   );
+});
+
+test('«Бито» is there with nothing to throw in, and the table says what happened', async ({
+  page,
+}) => {
+  await page.goto('/?scene=beaten');
+  await expect(button(page, 'Бито')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Всё отбито');
+  await page.goto('/?scene=taking');
+  await expect(button(page, 'Бито')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Бот 1 берёт карты');
 });
 
 test('a trump of the same rank gives both choices', async ({ page }) => {

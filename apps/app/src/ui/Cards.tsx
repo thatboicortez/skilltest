@@ -20,7 +20,7 @@ const toStyle = ({ x, y, scale, rotate }: Place) => ({
 });
 
 const variants = {
-  leave: (to: Place) => ({ ...toStyle(to), opacity: 0, transition: { ...FLY, duration: 0.3 } }),
+  leave: (to: Place) => ({ ...toStyle(to), opacity: 0, transition: { ...FLY, duration: 0.45 } }),
 };
 
 interface Item {

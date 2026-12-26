@@ -737,6 +737,31 @@ legend {
   gap: 8px;
 }
 
+/* Sits on the lower edge of the table, so it covers neither cards nor buttons. */
+.bout-status {
+  position: absolute;
+  left: 50%;
+  z-index: 90;
+  padding: 5px 16px;
+  border-radius: 16px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: appear 0.14s ease-out;
+}
+
+.bout-status.beaten {
+  background: var(--mint);
+}
+
+.bout-status.taking {
+  background: var(--flame);
+}
+
 .refusal {
   position: absolute;
   left: 28px;
@@ -1371,6 +1396,7 @@ dialog .control {
 
   .screen,
   .refusal,
+  .bout-status,
   .end-art * {
     animation: none !important;
   }

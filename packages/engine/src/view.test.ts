@@ -28,7 +28,8 @@ describe('view', () => {
 
   test('does not tell who holds a matching card', () => {
     const beaten = setup({ hands: ['6h Kc', '9s 10s', 'Ac Qc'], table: '6s/7s', limit: 3 });
-    expect(waitingFor(beaten)).toEqual([0]);
+    // Player 2 cannot throw anything in, but has to answer like player 0.
+    expect(waitingFor(beaten)).toEqual([0, 2]);
     expect(viewFor(beaten, 1).waiting).toEqual([0, 2]);
   });
 });

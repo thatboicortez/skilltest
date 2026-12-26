@@ -1,5 +1,6 @@
 import { applyAction } from '../apply.ts';
 import { DECK, type Card, type Suit } from '../cards.ts';
+import { waitingFor } from '../legal.ts';
 import type { Action, GameEvent, GameState, Mode, Reason } from '../types.ts';
 
 export const cards = (text = ''): Card[] => text.split(' ').filter(Boolean) as Card[];
@@ -64,6 +65,12 @@ export function play(state: GameState, ...moves: [number, Action][]): GameState 
     return step.state;
   }, state);
 }
+
+/** Everybody says «бито». Does nothing when the bout is already over. */
+export const endBout = (state: GameState): GameState =>
+  state.table.length === 0
+    ? state
+    : play(state, ...waitingFor(state).map((player): [number, Action] => [player, pass]));
 
 export function refusal(state: GameState, player: number, action: Action): Reason | null {
   const step = applyAction(state, player, action);
