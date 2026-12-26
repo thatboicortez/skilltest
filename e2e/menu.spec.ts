@@ -65,8 +65,8 @@ test('the home screen needs no scrolling, also between the bars of a phone brows
 test('the banner opens the rules', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Правила игры').click();
-  await expect(page.getByRole('heading', { name: 'Правила: Дурак' })).toBeVisible();
-  await expect(page.getByText('на подкидывание 20 секунд')).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'Как играть' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Переводной дурак' })).toBeAttached();
   expect(await problemsOf(page)).toEqual([]);
   await button(page, 'Назад').click();
   await expect(button(page, 'Создать стол')).toBeVisible();

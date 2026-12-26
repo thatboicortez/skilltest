@@ -1,6 +1,5 @@
 import type { Card } from '@durak/engine';
 import type { ReactNode } from 'react';
-import { MOVE_TIME, THROW_TIME } from '../game/localTable.ts';
 import { ru, type RulesPicture } from '../locales/ru.ts';
 import { CardFace } from '../ui/art.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
@@ -38,15 +37,14 @@ const PICTURES: Record<RulesPicture, ReactNode> = {
   ),
 };
 
-/** How durak is played in this app: at home people play it in different ways. */
+/** How to play durak, in simple words. */
 export function Rules() {
-  const sections = ru.rules.sections(MOVE_TIME / 1000, THROW_TIME / 1000);
   return (
     <main className="screen">
       <div className="scroll padded rules">
         <TopBar title={ru.rules.title} />
         <p className="rules-intro">{ru.rules.intro}</p>
-        {sections.map(({ title, picture, lines }) => (
+        {ru.rules.sections.map(({ title, picture, lines }) => (
           <section key={title}>
             <h2>{title}</h2>
             {picture && PICTURES[picture]}
