@@ -12,6 +12,7 @@ import { ru } from './locales/ru.ts';
 export type Screen =
   | 'games'
   | 'catalog'
+  | 'rules'
   | 'companies'
   | 'company'
   | 'profile'

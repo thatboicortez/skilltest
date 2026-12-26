@@ -42,6 +42,36 @@ test('every screen of the menu opens, nothing is cut', async ({ page }) => {
   await check('Гипноз');
 });
 
+test('the home screen needs no scrolling, also between the bars of a phone browser', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const [width, height] of [
+    [393, 650],
+    [375, 553],
+    [360, 640],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const hidden = await page
+      .locator('.games')
+      .evaluate((element) => element.scrollHeight - element.clientHeight);
+    expect(hidden, `${width}x${height}`).toBeLessThanOrEqual(0);
+    await expect(button(page, 'Войти')).toBeInViewport({ ratio: 1 });
+    expect(await problemsOf(page)).toEqual([]);
+  }
+});
+
+test('the banner opens the rules', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Правила игры').click();
+  await expect(page.getByRole('heading', { name: 'Правила: Дурак' })).toBeVisible();
+  await expect(page.getByText('на подкидывание 20 секунд')).toBeAttached();
+  expect(await problemsOf(page)).toEqual([]);
+  await button(page, 'Назад').click();
+  await expect(button(page, 'Создать стол')).toBeVisible();
+});
+
 test('what does not work yet says so', async ({ page }) => {
   await page.goto('/');
   await expectNotice(page, 'Играть онлайн', 'случайными соперниками');

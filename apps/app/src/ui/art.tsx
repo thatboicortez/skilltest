@@ -102,6 +102,13 @@ export const BackIcon = () => (
   </Icon>
 );
 
+export const InfoIcon = () => (
+  <Icon size={26}>
+    <path d="M12 10.5v8" strokeWidth="3.4" />
+    <path d="M12 5v.01" strokeWidth="4.4" />
+  </Icon>
+);
+
 export const PlusIcon = () => (
   <Icon>
     <path d="M12 5v14M5 12h14" />

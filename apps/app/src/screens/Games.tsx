@@ -1,7 +1,7 @@
 import { GAME_IDS } from '../data/games.ts';
 import { ru } from '../locales/ru.ts';
 import { actions, useApp } from '../store.ts';
-import { CardFace } from '../ui/art.tsx';
+import { CardFace, InfoIcon } from '../ui/art.tsx';
 import { Face } from '../ui/faces.tsx';
 import { GameTile } from '../ui/GameTile.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
@@ -12,17 +12,27 @@ export function Games() {
     <main className="screen">
       <div className="scroll games">
         <div className="hero">
-          <h1>{ru.durak}</h1>
-          <p>
-            {ru.gameAbout[0]}
-            <br />
-            {ru.gameAbout[1]}
-          </p>
+          <div className="hero-text">
+            <h1>{ru.durak}</h1>
+            <p>
+              {ru.gameAbout[0]}
+              <br />
+              {ru.gameAbout[1]}
+            </p>
+          </div>
           <div className="hero-cards">
             <CardFace card="6c" className="hero-left" />
             <CardFace card="Ks" className="hero-right" />
             <CardFace card="Ah" className="hero-middle" />
           </div>
+          <button
+            type="button"
+            className="round"
+            aria-label={ru.rules.open}
+            onClick={() => actions.open('rules')}
+          >
+            <InfoIcon />
+          </button>
         </div>
         <div className="game-actions">
           <button type="button" className="button bone" onClick={() => actions.open('newTable')}>

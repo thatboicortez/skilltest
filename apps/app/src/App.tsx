@@ -11,6 +11,7 @@ import { Games } from './screens/Games.tsx';
 import { Lobby } from './screens/Lobby.tsx';
 import { NewTable } from './screens/NewTable.tsx';
 import { Profile } from './screens/Profile.tsx';
+import { Rules } from './screens/Rules.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { useApp, type Screen } from './store.ts';
 import { Notice } from './ui/Notice.tsx';
@@ -18,6 +19,7 @@ import { Notice } from './ui/Notice.tsx';
 const SCREENS: Record<Screen, ComponentType> = {
   games: Games,
   catalog: Catalog,
+  rules: Rules,
   companies: Companies,
   company: Company,
   profile: Profile,

@@ -432,42 +432,101 @@ button.button:active {
     0 0 0 4px var(--bone);
 }
 
+/* The banner takes the height that is left, so the page does not scroll. */
+.games {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px;
+}
+
+.games > * {
+  flex: none;
+}
+
+.games > .hero {
+  flex: 1 0 168px;
+  max-height: 372px;
+}
+
 .hero {
+  container-type: size;
   position: relative;
-  height: clamp(300px, 44vh, 372px);
-  padding: clamp(18px, 4.6vh, 44px) 24px 0;
   border-radius: 0 0 40px 40px;
   overflow: hidden;
   color: var(--ink);
   background: var(--flame);
 }
 
+.hero .round {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  color: var(--bone);
+  background: var(--ink);
+}
+
+/* A low banner: the text on the left, the cards on the right. */
+.hero-text {
+  position: absolute;
+  inset: 0 0 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .hero h1 {
   font-family: var(--display);
-  font-size: 48px;
+  font-size: 40px;
   font-weight: 700;
-  line-height: 55px;
+  line-height: 46px;
 }
 
 .hero p {
-  margin: 2px 0 0 2px;
+  margin: 2px 0 0 1px;
   font-weight: 500;
   line-height: 21px;
 }
 
 .hero-cards {
+  --spread: 38px;
   position: absolute;
-  bottom: 40px;
-  left: 50%;
+  right: 84px;
+  bottom: 14px;
   width: 0;
   height: 124px;
-  scale: 1.22;
+  scale: 0.86;
   transform-origin: 50% 100%;
 }
 
-@media (max-height: 740px) {
+@container (max-height: 190px) {
   .hero-cards {
+    bottom: -10px;
+  }
+}
+
+/* A high banner: the text at the top, the cards in the middle. */
+@container (min-height: 290px) {
+  .hero-text {
+    justify-content: flex-start;
+    padding-top: clamp(18px, 11cqh, 44px);
+  }
+
+  .hero h1 {
+    font-size: 48px;
+    line-height: 55px;
+  }
+
+  .hero-cards {
+    --spread: 70px;
+    right: 50%;
+    bottom: 40px;
     scale: 0.92;
+  }
+}
+
+@container (min-height: 340px) {
+  .hero-cards {
+    scale: 1.22;
   }
 }
 
@@ -479,11 +538,11 @@ button.button:active {
 }
 
 .hero-cards .hero-left {
-  transform: translate(-70px, 20px) rotate(-13deg);
+  transform: translate(calc(var(--spread) * -1), 20px) rotate(-13deg);
 }
 
 .hero-cards .hero-right {
-  transform: translate(70px, 20px) rotate(13deg);
+  transform: translate(var(--spread), 20px) rotate(13deg);
 }
 
 .hero-cards .hero-middle {
@@ -494,10 +553,6 @@ button.button:active {
 
 .hero-middle .card-rank {
   color: var(--bone);
-}
-
-.games {
-  padding-bottom: 14px;
 }
 
 .game-actions {
@@ -652,6 +707,111 @@ button.button:active {
   display: block;
   font-weight: 600;
   line-height: 21px;
+}
+
+/* A small phone with the bars of a browser. */
+@media (max-height: 620px) {
+  .games {
+    padding-bottom: 8px;
+  }
+
+  .game-actions .button {
+    height: 50px;
+  }
+
+  .game-actions .row .button {
+    height: 46px;
+  }
+
+  .section-head {
+    margin-top: 8px;
+  }
+
+  .shelf .tile {
+    height: 110px;
+    padding-bottom: 9px;
+  }
+
+  .shelf .tile strong + span {
+    display: none;
+  }
+
+  .open-table {
+    height: 56px;
+    margin-top: 8px;
+  }
+}
+
+/* Rules */
+
+.rules-intro {
+  margin: 14px 8px 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.rules section {
+  margin-top: 12px;
+  padding: 18px 18px 20px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.rules h2 {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.rules ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rules li {
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+.rules-picture {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 14px 0 16px;
+}
+
+.rules-picture figure {
+  margin: 0;
+}
+
+.rules-picture figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.rules-row,
+.rules-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100px;
+}
+
+.rules-row .card,
+.rules-pair .card {
+  --edge: var(--surface);
+  flex: none;
+  zoom: 0.62;
+}
+
+.rules-pair .card + .card {
+  margin: 26px 0 0 -52px;
+  rotate: 4deg;
 }
 
 /* Companies */
