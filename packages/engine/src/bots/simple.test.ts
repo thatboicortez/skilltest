@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { chooseAction } from './bot.ts';
-import { attack, defend, pass, setup, take, toss, transfer } from './testing/helpers.ts';
-import type { GameState } from './types.ts';
-import { viewFor } from './view.ts';
+import { simpleMove } from './simple.ts';
+import { attack, defend, pass, setup, take, toss, transfer } from '../testing/helpers.ts';
+import type { GameState } from '../types.ts';
+import { viewFor } from '../view.ts';
 
-const choice = (state: GameState, player: number) => chooseAction(viewFor(state, player));
+const choice = (state: GameState, player: number) => simpleMove(viewFor(state, player));
 
 describe('attack', () => {
   test('the lowest rank, trumps are kept', () => {

@@ -1,4 +1,4 @@
-import type { Action, Card, GameConfig } from '@durak/engine';
+import { BOT_LEVELS, type Action, type BotLevel, type Card, type GameConfig } from '@durak/engine';
 import { create } from 'zustand';
 import type { BackKind, PaidBack } from './data/backs.ts';
 import { addGame, EXAMPLES, type Company, type Scores } from './data/companies.ts';
@@ -56,6 +56,8 @@ interface AppState {
   table: Table;
 
   config: GameConfig;
+  /** Of the games with bots only. At a table with friends the bots are medium. */
+  botLevel: BotLevel;
   fillWithBots: boolean;
   frame: Frame | null;
   /** Where the cards of the last bout go. */
@@ -71,6 +73,7 @@ interface AppState {
 
 const SETTINGS = 'settings';
 const PROFILE = 'profile';
+const BOT_LEVEL = 'botLevel';
 const SHOW_RESULT_AFTER = 1_100;
 
 /** Private mode or broken data give an empty object, the usual settings are fine then. */
@@ -99,6 +102,11 @@ function savedConfig(): GameConfig {
   return config;
 }
 
+function savedLevel(): BotLevel {
+  const { level } = saved<{ level: BotLevel }>(BOT_LEVEL);
+  return BOT_LEVELS.find((one) => one === level) ?? 'medium';
+}
+
 const noGame = {
   frame: null,
   leaving: { to: 'discard' },
@@ -124,6 +132,7 @@ export const useApp = create<AppState>(() => ({
   shopBack: 'black',
   table: { company: null, seats: [], scores: {} },
   config: savedConfig(),
+  botLevel: savedLevel(),
   fillWithBots: true,
   ...noGame,
 }));
@@ -148,11 +157,12 @@ export function seatsFor(players: number, friends: readonly Person[] = []): Pers
 
 function openTable(previous?: { fool: number | null }): void {
   closeTable();
-  const { config, table: people } = get();
+  const { config, table: people, botLevel } = get();
+  const level = people.company ? 'medium' : botLevel;
   // The face could be changed since the last game.
   const seats = [meOf(get().profile), ...people.seats.slice(1)];
   set({ screen: 'game', ...noGame, table: { ...people, seats } });
-  table = new LocalTable({ config, random, onUpdate: receive, previous, speed });
+  table = new LocalTable({ config, random, onUpdate: receive, previous, level, speed });
   table.start();
 }
 
@@ -274,6 +284,10 @@ export const actions = {
     const config = { ...get().config, ...change };
     set({ config });
     save(SETTINGS, config);
+  },
+  chooseLevel(botLevel: BotLevel): void {
+    set({ botLevel });
+    save(BOT_LEVEL, { level: botLevel });
   },
   fillWithBots(fillWithBots: boolean): void {
     set({ fillWithBots });

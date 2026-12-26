@@ -1,4 +1,4 @@
-import type { Card, Mode } from '@durak/engine';
+import { BOT_LEVELS, type Card, type Mode } from '@durak/engine';
 import { ru } from '../locales/ru.ts';
 import { actions, useApp } from '../store.ts';
 import { CardFace } from './art.tsx';
@@ -56,6 +56,27 @@ export function PlayersChoice({ hint }: { hint?: string }) {
         ))}
       </div>
       {hint && <p className="hint">{hint}</p>}
+    </fieldset>
+  );
+}
+
+export function LevelChoice() {
+  const level = useApp((state) => state.botLevel);
+  return (
+    <fieldset>
+      <legend>{ru.botLevel}</legend>
+      <div className="counts levels">
+        {BOT_LEVELS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={level === value}
+            onClick={() => actions.chooseLevel(value)}
+          >
+            {ru.botLevels[value]}
+          </button>
+        ))}
+      </div>
     </fieldset>
   );
 }

@@ -1,15 +1,15 @@
-import { beats, byCost, rankOf, strengthOf, suitOf, type Card } from './cards.ts';
-import type { Action } from './types.ts';
-import type { PlayerView } from './view.ts';
+import { beats, byCost, rankOf, strengthOf, suitOf, type Card } from '../cards.ts';
+import type { Action } from '../types.ts';
+import type { PlayerView } from '../view.ts';
 
 const JACK = strengthOf('Js');
 const QUEEN = strengthOf('Qs');
 
 /**
- * One level of play: beats with the cheapest card and keeps trumps.
+ * Plays by simple rules: beats with the cheapest card and keeps trumps.
  * Sees only the view of its player. null means that it waits.
  */
-export function chooseAction(view: PlayerView): Action | null {
+export function simpleMove(view: PlayerView): Action | null {
   if (view.legal.length === 0) return null;
   if (view.table.length === 0) return attack(view);
   if (view.me === view.defender) return defend(view);

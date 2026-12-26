@@ -1,7 +1,7 @@
 /** One game of bots as text: npm run game -- --players=4 --mode=transfer --seed=1 */
 import { parseArgs } from 'node:util';
 import type { Card, GameEvent, GameState } from '../src/index.ts';
-import { byCost } from '../src/index.ts';
+import { BOT_LEVELS, byCost } from '../src/index.ts';
 import { simulate } from '../src/testing/simulate.ts';
 
 const { values } = parseArgs({
@@ -9,11 +9,13 @@ const { values } = parseArgs({
     players: { type: 'string', default: '3' },
     mode: { type: 'string', default: 'throwIn' },
     seed: { type: 'string', default: '1' },
+    level: { type: 'string', default: 'medium' },
   },
 });
 const players = Number(values.players);
 const mode = values.mode === 'transfer' ? 'transfer' : 'throwIn';
 const seed = Number(values.seed);
+const level = BOT_LEVELS.find((one) => one === values.level) ?? 'medium';
 
 const SIGNS = { s: '♠', h: '♥', c: '♣', d: '♦' } as const;
 const show = (card: Card): string =>
@@ -69,7 +71,7 @@ simulate({
   seed,
   players,
   mode,
-  policies: Array.from({ length: players }, () => 'bot' as const),
+  policies: Array.from({ length: players }, () => level),
   onStep: (state, events) => {
     for (const event of events) console.log(line(event));
     if (!state.result && state.bout !== bout) {

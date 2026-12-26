@@ -104,6 +104,30 @@ test('name, face and card back are kept after a reload', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Рубашки карт/ })).toContainText('Воротник');
 });
 
+test('the level of the bots is chosen before the game and stays', async ({ page }) => {
+  await page.goto('/?seed=2');
+  await button(page, 'Играть с ботом').click();
+  await expect(button(page, 'Средний')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Высокий').click();
+  for (const [width, height] of [
+    [393, 650],
+    [360, 640],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const hidden = await page
+      .locator('.setup-body')
+      .evaluate((element) => element.scrollHeight - element.clientHeight);
+    expect(hidden, `${width}x${height}`).toBeLessThanOrEqual(0);
+    expect(await problemsOf(page)).toEqual([]);
+  }
+  await page.reload();
+  await button(page, 'Играть с ботом').click();
+  await expect(button(page, 'Высокий')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Начать партию').click();
+  await expect(hand(page)).toHaveCount(6);
+});
+
 test('a table with friends: lobby, game, and back', async ({ page }) => {
   await page.goto('/?seed=2');
   await button(page, 'Войти').click();

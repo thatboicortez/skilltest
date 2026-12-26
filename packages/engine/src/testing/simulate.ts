@@ -1,14 +1,18 @@
 import { applyAction } from '../apply.ts';
-import { chooseAction } from '../bot.ts';
+import { chooseAction, type BotLevel } from '../bots/choose.ts';
+import { newMemory, remember, type Memory } from '../bots/memory.ts';
 import { createGame } from '../create.ts';
 import { legalActions, waitingFor } from '../legal.ts';
 import { at } from '../table.ts';
 import type { Action, GameEvent, GameState, Mode } from '../types.ts';
 import { viewFor } from '../view.ts';
-import { checkRanks, checkState, checkViews } from './invariants.ts';
+import { checkMemory, checkRanks, checkState, checkViews } from './invariants.ts';
 import { seeded } from './seeded.ts';
 
-export type Policy = 'bot' | 'random';
+export type Policy = BotLevel | 'random';
+
+/** The strong bot thinks less here: thousands of games have to end, not to be won. */
+const EFFORT = { guesses: 24, positions: 1_000 };
 
 export interface Options {
   seed: number;
@@ -30,14 +34,17 @@ export function simulate(options: Options): { state: GameState; actions: number 
   checkState(state);
   onStep?.(state, []);
 
+  let memory = newMemory(viewFor(state, 0));
   let actions = 0;
   while (!state.result) {
     if (actions === MAX_ACTIONS) throw new Error('the game does not end');
-    const [player, action] = nextMove(state, policies, random);
+    const [player, action] = nextMove(state, policies, memory, random);
     const step = applyAction(state, player, action);
     if (!step.ok) throw new Error(`legal move ${JSON.stringify(action)} refused: ${step.reason}`);
     state = JSON.parse(JSON.stringify(step.state)) as GameState;
+    memory = remember(memory, step.events);
     checkState(state);
+    checkMemory(state, memory);
     checkRanks(state);
     checkViews(state);
     onStep?.(state, step.events);
@@ -50,6 +57,7 @@ export function simulate(options: Options): { state: GameState; actions: number 
 function nextMove(
   state: GameState,
   policies: readonly Policy[],
+  memory: Memory,
   random: (max: number) => number,
 ): [number, Action] {
   const ready = state.hands.flatMap((_, player) =>
@@ -57,8 +65,10 @@ function nextMove(
   );
   while (ready.length > 0) {
     const [player] = ready.splice(random(ready.length), 1) as [number];
-    if (at(policies, player) === 'bot') {
-      const action = chooseAction(viewFor(state, player));
+    const level = at(policies, player);
+    if (level !== 'random') {
+      const options = { level, memory, random, effort: EFFORT };
+      const action = chooseAction(viewFor(state, player), options);
       if (action) return [player, action];
     } else {
       const legal = legalActions(state, player);

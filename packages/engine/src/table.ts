@@ -22,7 +22,7 @@ export function nextAfter(state: GameState, player: number): number {
 
 export const isOpen = (state: GameState): boolean => state.table.some((pair) => !pair.defense);
 
-export const tableCards = (state: GameState): Card[] =>
+export const tableCards = (state: Pick<GameState, 'table'>): Card[] =>
   state.table.flatMap((pair) => (pair.defense ? [pair.attack, pair.defense] : [pair.attack]));
 
 export function isRankOnTable(state: GameState, card: Card): boolean {

@@ -1477,6 +1477,47 @@ legend {
   background: var(--bone);
 }
 
+.levels {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.levels button {
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* Everything fits between the bars of a phone browser. */
+@media (max-height: 720px) {
+  .setup-body {
+    gap: 14px;
+    padding: 10px 0;
+  }
+
+  .setup legend {
+    padding-bottom: 7px;
+  }
+
+  .mode {
+    padding: 12px 14px;
+  }
+
+  .mode-cards {
+    width: 143%;
+    height: 88px;
+    margin-bottom: -26px;
+    scale: 0.7;
+    transform-origin: 0 0;
+  }
+
+  .counts button {
+    height: 48px;
+  }
+
+  .counts + .hint {
+    display: none;
+  }
+}
+
 .labelled {
   display: grid;
   gap: 8px;

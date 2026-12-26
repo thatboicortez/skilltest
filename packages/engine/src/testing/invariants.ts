@@ -1,3 +1,4 @@
+import type { Memory } from '../bots/memory.ts';
 import { DECK, beats, rankOf } from '../cards.ts';
 import { waitingFor } from '../legal.ts';
 import { tableCards } from '../table.ts';
@@ -67,4 +68,15 @@ export function checkRanks(state: GameState): void {
     ...state.table.flatMap((pair) => (pair.defense ? [rankOf(pair.defense)] : [])),
   ]);
   for (const { attack } of others) must(ranks.has(rankOf(attack)), `${attack} has a new rank`);
+}
+
+/** A bot remembers only what is true, and only cards that were on the table. */
+export function checkMemory(state: GameState, memory: Memory): void {
+  must([...memory.gone].sort().join() === [...state.discard].sort().join(), 'wrong beaten cards');
+  must(memory.deckCount === state.deck.length, 'wrong size of the deck');
+  memory.known.forEach((cards, player) => {
+    for (const card of cards) {
+      must(Boolean(state.hands[player]?.includes(card)), `player ${player} does not hold ${card}`);
+    }
+  });
 }

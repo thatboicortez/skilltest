@@ -61,18 +61,19 @@ async function playToTheEnd(page: Page): Promise<number> {
   }
 }
 
-for (const { mode, players, seed } of [
-  { mode: 'Подкидной', players: 2, seed: 3 },
-  { mode: 'Переводной', players: 4, seed: 5 },
-  { mode: 'Подкидной', players: 6, seed: 8 },
+for (const { mode, players, seed, level } of [
+  { mode: 'Подкидной', players: 2, seed: 3, level: 'Высокий' },
+  { mode: 'Переводной', players: 4, seed: 5, level: 'Средний' },
+  { mode: 'Подкидной', players: 6, seed: 8, level: 'Низкий' },
 ]) {
-  test(`a whole game: ${mode}, ${players}`, async ({ page }) => {
+  test(`a whole game: ${mode}, ${players}, ${level}`, async ({ page }) => {
     // Up to two games. A game that hangs is noticed after 10 seconds, see playToTheEnd.
     test.setTimeout(90_000);
     await page.goto(`/?seed=${seed}&speed=12`);
     await button(page, 'Играть с ботом').click();
     await page.getByRole('button', { name: mode }).click();
     await button(page, String(players)).click();
+    await button(page, level).click();
     await button(page, 'Начать партию').click();
     await expect(hand(page)).toHaveCount(6);
     expect(await playToTheEnd(page)).toBeGreaterThan(1);
@@ -97,6 +98,26 @@ test('cards are only dragged: a tap plays nothing, it says what to do', async ({
   await card(page, 'Дама червей').click({ position: { x: 14, y: 22 } });
   await expect(page.getByRole('status')).toHaveText('Перетащи карту на стол');
   await expect(card(page, 'Дама червей')).toBeVisible();
+});
+
+test('a card that was dragged and put back still answers a tap without a pointer', async ({
+  page,
+}) => {
+  await page.goto('/?scene=defend');
+  const queen = card(page, 'Дама червей');
+  await expect(queen).toBeVisible();
+  const box = await queen.boundingBox();
+  if (!box) throw new Error('no card');
+  await page.mouse.move(box.x + 16, box.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y - 20, { steps: 4 });
+  await page.mouse.move(box.x + 30, box.y + 40, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('status')).toHaveCount(0);
+  // Screen readers click like this.
+  await queen.dispatchEvent('click', { detail: 1 });
+  await expect(page.getByRole('status')).toHaveText('Перетащи карту на стол');
 });
 
 test('a wrong card explains itself', async ({ page }) => {

@@ -1,11 +1,11 @@
 /**
  * Many games on all processor cores: npm run sim
- * --games=10000 for every mode and number of players, --policy=bot|random|both, --from=1 the first seed
+ * --games=10000 for every mode and number of players, --policy=low|medium|high|random|all, --from=1 the first seed
  */
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
-import type { Mode } from '../src/index.ts';
+import { BOT_LEVELS, type Mode } from '../src/index.ts';
 import { simulate, type Policy } from '../src/testing/simulate.ts';
 
 interface Job {
@@ -98,7 +98,7 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       games: { type: 'string', default: '10000' },
-      policy: { type: 'string', default: 'both' },
+      policy: { type: 'string', default: 'all' },
       from: { type: 'string', default: '1' },
     },
   });
@@ -107,8 +107,9 @@ async function main(): Promise<void> {
   if (!Number.isInteger(games) || games < 1 || !Number.isInteger(first)) {
     throw new Error('--games and --from must be whole numbers');
   }
-  const policies: Policy[] =
-    values.policy === 'bot' || values.policy === 'random' ? [values.policy] : ['bot', 'random'];
+  const known: Policy[] = [...BOT_LEVELS, 'random'];
+  const one = known.find((policy) => policy === values.policy);
+  const policies = one ? [one] : known;
 
   const PART = 250;
   const jobs: Job[] = [];

@@ -277,6 +277,8 @@ export const ru = {
   },
   players: 'Количество игроков',
   playersAbout: (bots: number) => `Ты и ${plural(bots, 'бот', 'бота', 'ботов')}`,
+  botLevel: 'Уровень ботов',
+  botLevels: { low: 'Низкий', medium: 'Средний', high: 'Высокий' },
   fiveInFirstBout: 'Не больше 5 карт в первом кону',
   fiveInFirstBoutAbout: 'В следующих конах до 6 карт',
   start: 'Начать партию',

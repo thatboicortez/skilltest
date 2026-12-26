@@ -10,7 +10,7 @@ const mode: Mode = 'transfer';
 
 describe(mode, () => {
   describe.each([2, 3, 4, 5, 6])('%i players', (players) => {
-    test.each(['bot', 'random'] as const)(
+    test.each(['low', 'medium', 'high', 'random'] as const)(
       '100 games, %s moves',
       (policy) => {
         for (let seed = 1; seed <= GAMES; seed++) {

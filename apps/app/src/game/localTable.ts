@@ -2,13 +2,17 @@ import {
   applyAction,
   chooseAction,
   createGame,
+  newMemory,
+  remember,
   timeoutAction,
   viewFor,
   waitingFor,
   type Action,
+  type BotLevel,
   type GameConfig,
   type GameEvent,
   type GameState,
+  type Memory,
   type PlayerView,
   type RandomInt,
   type Reason,
@@ -34,6 +38,7 @@ interface Options {
   random: RandomInt;
   onUpdate: (update: Update) => void;
   previous?: { fool: number | null } | undefined;
+  level?: BotLevel;
   /** 2 is twice as fast. */
   speed?: number;
 }
@@ -46,6 +51,8 @@ export const BOUT_END = 1_700;
 const DEAL = 1_300;
 const THINK = 650;
 const THINK_MORE = 500;
+/** A bot decides when the cards on the screen already move: a strong one needs a moment for it. */
+const DECIDE = 120;
 /** When somebody already said «бито», the bots with nothing to add do not make everybody wait. */
 const PASS_TOO = 160;
 
@@ -54,7 +61,10 @@ export class LocalTable {
   readonly #random: RandomInt;
   readonly #onUpdate: (update: Update) => void;
   readonly #speed: number;
+  readonly #level: BotLevel;
   #state: GameState;
+  /** What everybody saw on the table. */
+  #memory: Memory;
   #botTimer: ReturnType<typeof setTimeout> | undefined;
   #clockTimer: ReturnType<typeof setTimeout> | undefined;
   #clock: Clock | null = null;
@@ -62,11 +72,13 @@ export class LocalTable {
   #deadline = 0;
   #closed = false;
 
-  constructor({ config, random, onUpdate, previous, speed = 1 }: Options) {
+  constructor({ config, random, onUpdate, previous, level = 'medium', speed = 1 }: Options) {
     this.#random = random;
     this.#onUpdate = onUpdate;
     this.#speed = speed;
+    this.#level = level;
     this.#state = createGame(config, random, previous);
+    this.#memory = newMemory(viewFor(this.#state, ME));
   }
 
   start(): void {
@@ -90,7 +102,7 @@ export class LocalTable {
       if (!move) return;
       const step = applyAction(this.#state, move.player, move.action);
       if (!step.ok) return;
-      this.#state = step.state;
+      this.#accept(step);
     }
     this.#publish([{ type: 'over', result: this.#state.result }], 0);
   }
@@ -120,10 +132,15 @@ export class LocalTable {
     if (this.#closed) return 'GAME_OVER';
     const step = applyAction(this.#state, player, action);
     if (!step.ok) return step.reason;
-    this.#state = step.state;
+    this.#accept(step);
     const ended = step.events.some(({ type }) => type === 'beaten' || type === 'took');
     this.#publish(step.events, ended ? BOUT_END : 0);
     return null;
+  }
+
+  #accept({ state, events }: { state: GameState; events: GameEvent[] }): void {
+    this.#state = state;
+    this.#memory = remember(this.#memory, events);
   }
 
   #publish(events: GameEvent[], delay: number): void {
@@ -143,21 +160,32 @@ export class LocalTable {
 
   /** Any bot that wants to move, in a random order. */
   #botMove(): { player: number; action: Action } | null {
-    const moves = this.#state.hands.flatMap((_, player) => {
-      if (player === ME) return [];
-      const action = chooseAction(viewFor(this.#state, player));
-      return action ? [{ player, action }] : [];
-    });
-    return moves[this.#random(Math.max(1, moves.length))] ?? null;
+    const bots = this.#state.hands.flatMap((_, player) => (player === ME ? [] : [player]));
+    while (bots.length > 0) {
+      const [player = ME] = bots.splice(this.#random(bots.length), 1);
+      const action = chooseAction(viewFor(this.#state, player), {
+        level: this.#level,
+        memory: this.#memory,
+        random: this.#random,
+      });
+      if (action) return { player, action };
+    }
+    return null;
   }
 
   #planBot(delay: number): void {
     clearTimeout(this.#botTimer);
-    const move = this.#botMove();
-    if (!move) return;
-    const follows = move.action.type === 'pass' && this.#state.passed.includes(true);
-    const think = delay + (follows ? PASS_TOO : THINK + this.#random(THINK_MORE));
-    this.#botTimer = setTimeout(() => this.#act(move.player, move.action), think / this.#speed);
+    if (this.#state.result) return;
+    this.#botTimer = setTimeout(
+      () => {
+        const move = this.#botMove();
+        if (!move) return;
+        const follows = move.action.type === 'pass' && this.#state.passed.includes(true);
+        const think = (follows ? PASS_TOO : THINK + this.#random(THINK_MORE)) - DECIDE;
+        this.#botTimer = setTimeout(() => this.#act(move.player, move.action), think / this.#speed);
+      },
+      (delay + DECIDE) / this.#speed,
+    );
   }
 
   /** A new card on the table or another kind of decision starts the time again. A pass does not. */

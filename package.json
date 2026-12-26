@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "sim": "node packages/engine/sim/run.ts",
+    "arena": "node packages/engine/sim/arena.ts",
     "game": "node packages/engine/sim/watch.ts",
     "typecheck": "tsc -p packages/engine && tsc -p packages/engine/tsconfig.sim.json && tsc -p apps/app && tsc -p apps/app/tsconfig.node.json && tsc -p e2e",
     "lint": "eslint . --max-warnings 0 && prettier --check .",

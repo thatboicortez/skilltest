@@ -263,6 +263,8 @@ function TableCard({ item, compact, delay, onFollow, onDrop }: TableCardProps) {
           onDragEnd={(_, info) => {
             setDragged(false);
             if (moved.current) onDrop(info);
+            // After the click that ends a drag with a mouse. Later clicks can come without a pointer.
+            setTimeout(() => (moved.current = false));
           }}
           onClick={(event) => {
             // Enter and Space play the card: a keyboard cannot drag.

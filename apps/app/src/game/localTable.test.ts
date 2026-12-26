@@ -1,18 +1,30 @@
 import { seeded } from '@durak/engine/testing/seeded';
-import { chooseAction, type GameConfig } from '@durak/engine';
+import {
+  BOT_LEVELS,
+  chooseAction,
+  newMemory,
+  type BotLevel,
+  type GameConfig,
+  type PlayerView,
+} from '@durak/engine';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { LocalTable, ME, MOVE_TIME, THROW_TIME, type Update } from './localTable.ts';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-function open(seed: number, config: Partial<GameConfig> = {}, speed = 1) {
+/** Somebody who plays the seat of the player in a sensible way. */
+const choice = (view: PlayerView, seed = 1) =>
+  chooseAction(view, { level: 'medium', memory: newMemory(view), random: seeded(seed) });
+
+function open(seed: number, config: Partial<GameConfig> = {}, speed = 1, level?: BotLevel) {
   const updates: Update[] = [];
   const table = new LocalTable({
     config: { players: 3, mode: 'throwIn', fiveInFirstBout: true, ...config },
     random: seeded(seed),
     onUpdate: (update) => updates.push(update),
     speed,
+    ...(level && { level }),
   });
   table.start();
   const last = (): Update => {
@@ -41,10 +53,13 @@ test('the first update deals six cards to everyone', () => {
   );
 });
 
-/** Waits for a seed and a moment when the player has to decide something. */
+/**
+ * Waits for a seed and a moment when the player has to decide something. The strong bot never
+ * throws in before the defender answers, so nothing starts the time again.
+ */
 function until(check: (update: Update) => boolean, config: Partial<GameConfig> = {}) {
   for (let seed = 1; seed < 200; seed++) {
-    const game = open(seed, config);
+    const game = open(seed, config, 1, 'high');
     for (let i = 0; i < 60; i++) {
       if (check(game.last())) return game;
       vi.advanceTimersByTime(250);
@@ -153,7 +168,7 @@ test('the rest of the game can be skipped only after leaving it', () => {
     table.finish();
     expect(last().view.result).toBeNull();
     for (let i = 0; i < 2000 && !last().view.result && !last().view.out.includes(ME); i++) {
-      const action = chooseAction(last().view);
+      const action = choice(last().view, i);
       if (action) table.send(action);
       vi.advanceTimersByTime(500);
     }
@@ -164,6 +179,23 @@ test('the rest of the game can be skipped only after leaving it', () => {
   }
   expect(skipped).toBeGreaterThan(0);
 });
+
+test.each(BOT_LEVELS)(
+  'a game with bots of the level %s ends, also when it is skipped',
+  (level) => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const { table, last } = open(seed, { players: 2 + seed }, 1, level);
+      for (let i = 0; i < 2000 && !last().view.result; i++) {
+        if (last().view.out.includes(ME)) table.finish();
+        const action = choice(last().view, i);
+        if (action) table.send(action);
+        vi.advanceTimersByTime(500);
+      }
+      expect(last().view.result, `seed ${seed}`).not.toBeNull();
+    }
+  },
+  30_000,
+);
 
 test('a bout of others never ends before the player says «бито»', () => {
   let ended = 0;
@@ -188,7 +220,7 @@ test('a bout of others never ends before the player says «бито»', () => {
       }
       const { view } = last();
       if (view.legal.length === 1 && view.legal[0]?.type === 'pass') withNothingToThrow += 1;
-      const action = chooseAction(view);
+      const action = choice(view, i);
       if (action) table.send(action);
       vi.advanceTimersByTime(300);
     }

@@ -1,6 +1,6 @@
 import { ru } from '../locales/ru.ts';
 import { actions, useApp } from '../store.ts';
-import { FiveInFirstBout, ModeChoice, PlayersChoice } from '../ui/TableOptions.tsx';
+import { FiveInFirstBout, LevelChoice, ModeChoice, PlayersChoice } from '../ui/TableOptions.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
 
 export function Setup() {
@@ -10,6 +10,7 @@ export function Setup() {
       <TopBar title={ru.newGame} />
       <div className="setup-body">
         <ModeChoice />
+        <LevelChoice />
         <PlayersChoice hint={ru.playersAbout(players - 1)} />
         <FiveInFirstBout />
       </div>
